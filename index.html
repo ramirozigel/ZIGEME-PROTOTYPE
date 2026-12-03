@@ -275,7 +275,7 @@ button.li { cursor: pointer } button.li:hover { background: var(--sunk) }
 <script>
 /* ================= Datos simulados ================= */
 const TODAY = '2026-12-02';
-const KEY = 'zigeme-ejemplos-v2';
+const KEY = 'zigeme-ejemplos-v3';
 const GEN_RATE = 1000; // puntos ZIGEME: 1 cada $ 1.000 en compras online
 
 function seed() {
@@ -363,6 +363,7 @@ function mkStore(id, name, platform, domain, color, connectedAt, extra) {
       { id: 'r2', type: 'envio', name: 'Envío gratis', cost: 500, stock: null, active: true },
     ],
     raffles: [], customers: [], activity: [], coupons: [],
+    welcome: { active: true, pct: 10, code: 'ZIGEME10-' + name.replace(/[^A-Za-z]/g, '').slice(0, 5).toUpperCase() },
   }, extra);
 }
 
@@ -530,6 +531,16 @@ function qrSvg(seed, color = '#22264b') {
   return `<svg viewBox="0 0 21 21" fill="${color}" shape-rendering="crispEdges">${cells.join('')}${f}</svg>`;
 }
 function av(s, extra = '') { return s.logo ? `<span class="mono-av img" style="${extra}"><img src="${s.logo}" alt="${esc(s.name)}"></span>` : `<span class="mono-av" style="background:${s.color};${extra}">${esc(s.name[0])}</span>` }
+const REAL_LINKS = true;
+function siteBtn(s, cls = 'btn sm') {
+  const ico = '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:-2px"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+  return REAL_LINKS ? `<a class="${cls}" href="https://${esc(s.domain)}" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink);display:inline-flex;gap:6px;align-items:center">Ir a ${esc(s.domain)} ${ico}</a>`
+    : `<button class="${cls}" data-act="visit" data-v="${s.id}" style="display:inline-flex;gap:6px;align-items:center">Ir a ${esc(s.domain)} ${ico}</button>`;
+}
+function welcomeBox(s) {
+  const w = s.welcome; if (!w?.active) return '';
+  return `<div class="promo" style="background:var(--sun-soft)"><span class="k" style="color:var(--ink)">Cupón de bienvenida para socios ZIGEME</span><span style="font-weight:500">${w.pct}% off en tu primera compra en ${esc(s.name)}</span><div class="row" style="align-items:center;flex-wrap:nowrap"><span class="code" style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(w.code)}</span><button class="btn sm pri" style="flex:0 0 auto" data-act="copy" data-v="${esc(w.code)}">Copiar</button></div><span class="small muted">Usalo en el checkout de ${esc(s.domain)}. Vale una vez.</span></div>`;
+}
 function cardData(b, key) {
   if (key === 'zigeme') {
     const brands = buyerBrands(b); const total = brands.reduce((a, s) => a + custFor(s, b).points, 0);
@@ -682,7 +693,7 @@ function viewSeller() {
   if (ui.signup?.addMode) return `${appbar('Agregar tienda', 'cancelSignup')}<main class="auth wrap"><p class="muted small">Cada tienda tiene su propio programa: reglas, canjes, niveles y sorteos.</p><section class="stack">${viewSellerSignup()}</section></main>`;
   const v = { resumen: sResumen, reglas: sReglas, canjes: sCanjes, niveles: sNiveles, sorteos: sSorteos, clientes: sClientes, tienda: sTienda }[S.view] || sResumen;
   const top = `<header class="appbar" style="flex-wrap:wrap"><span class="logo-dot">Z</span><select id="store-switch" data-change="switchStore" aria-label="Tienda" style="flex:1;font-weight:700">${co.storeIds.map(id => { const s = store(id); return `<option value="${id}" ${id === st.id ? 'selected' : ''}>${esc(s.name)} · ${PLAT[s.platform].name}</option>` }).join('')}</select><button class="avatar" data-act="nav" data-v="tienda" aria-label="Tienda y vinculación" title="Marcas de ejemplo">${svg('store').replace('<svg', '<svg style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8"')}</button></header>`;
-  const body = S.view === 'reglas' || S.view === 'niveles' ? sReglas(st) + sNiveles(st) : v(st, co);
+  const body = S.view === 'reglas' || S.view === 'niveles' ? sReglas(st) + sWelcome(st) + sNiveles(st) : v(st, co);
   return `${top}
   <div class="shell wrap">
     <main class="main">${body}</main>
@@ -758,6 +769,20 @@ function activityTable(rows, showName) {
   return `<div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Tipo</th>${showName ? '<th>Cliente</th>' : ''}<th>Detalle</th><th class="num">Puntos</th></tr></thead><tbody>
   ${rows.map(a => `<tr><td class="mono">${fdate(a.date)}</td><td><span class="chip ${a.t === 'compra' && !a.manual ? 'tn' : ''}">${a.t === 'compra' ? (a.manual ? 'Compra manual' : 'Compra online') : lbl[a.t]}</span></td>${showName ? `<td>${esc(a.name)}</td>` : ''}<td>${esc(a.detail)}${a.manual ? ' <span class="chip">Solo tienda</span>' : a.gen ? ` <span class="chip tn">+${nf(a.gen)} ZIGEME</span>` : ''}</td><td class="num ${a.pts > 0 ? 'plus' : a.pts < 0 ? 'minus' : ''}">${a.pts > 0 ? '+' : ''}${a.pts ? nf(a.pts) : '–'}</td></tr>`).join('')}
   </tbody></table></div>`;
+}
+
+function sWelcome(st) {
+  const w = st.welcome || { active: false, pct: 10, code: '' };
+  return `<form class="card" data-form="welcome">
+    <h3>Cupón de bienvenida</h3>
+    <p class="small muted">Lo ven los socios de ZIGEME que todavía no te compraron, en Tiendas adheridas. Sirve para atraer clientes nuevos desde la red.</p>
+    <div class="row">
+      <label class="f">Descuento (%)<input id="wc-pct" name="pct" type="number" min="1" max="90" value="${w.pct}" required></label>
+      <label class="f">Código<input id="wc-code" name="code" value="${esc(w.code)}" required style="text-transform:uppercase"></label>
+    </div>
+    <label class="small" style="display:flex;gap:8px;align-items:center"><input id="wc-on" name="active" type="checkbox" ${w.active ? 'checked' : ''} style="width:auto">Mostrar el cupón a socios nuevos</label>
+    <div class="row"><button class="btn pri">Guardar cupón</button></div>
+  </form>`;
 }
 
 function sReglas(st) {
@@ -919,7 +944,8 @@ function viewDirectory(b) {
         <div class="brand-top">${av(s)}<div><h3>${esc(s.name)}</h3><span class="small muted">${esc(s.category)}</span></div></div>
         ${s.blurb ? `<p class="small">${esc(s.blurb)}</p>` : ''}
         <div class="acts" style="justify-content:start"><span class="chip">1 pt cada ${ars(s.rules.pesosPorPunto)}</span>${s.rules.bonoBienvenida ? `<span class="chip">+${nf(s.rules.bonoBienvenida)} de bienvenida</span>` : ''}${s.rules.puntosCumple ? `<span class="chip">+${nf(s.rules.puntosCumple)} en tu cumple</span>` : ''}<span class="chip">${s.rewards.filter(r => r.active).length} canjes</span>${raff ? `<span class="chip sh">${raff} sorteo${raff > 1 ? 's' : ''}</span>` : ''}</div>
-        <p class="small muted mono">${esc(s.domain)}</p>
+        <div>${siteBtn(s)}</div>
+        ${c ? '' : welcomeBox(s)}
         <div class="cost reward">${c ? `<span class="pts">${nf(c.points)} pts</span>` : '<span class="small muted">Todavía no sumás acá</span>'}<button class="btn sm ${c ? '' : 'pri'}" data-act="openBrand" data-v="${s.id}">${c ? 'Ver mis puntos' : 'Ver beneficios'}</button></div>
       </div>` }).join('') || '<p class="muted">No encontramos tiendas con ese filtro.</p>'}
     </div>
@@ -970,10 +996,12 @@ function viewBrand(b, s) {
   return `${appbar(esc(s.name), 'closeBrand')}<main class="buyer wrap">
     <section class="stack" style="gap:10px">${walletCard(b, s.id)}${c.isNew ? '' : walletBtns(b, s.id)}</section>
     <section class="card">
+      ${c.isNew ? welcomeBox(s) : ''}
       ${c.isNew ? `<p class="small">Todavía no compraste acá. Con tu primera compra recibís <b>${nf(s.rules.bonoBienvenida)} pts</b> de bienvenida y 1 punto cada ${ars(s.rules.pesosPorPunto)}.</p>` : ''}
       <div class="row" style="align-items:center"><span class="chip" style="flex:0 0 auto">Nivel ${esc(t.name)}${t.mult !== 1 ? ` · compras x${t.mult}` : ''}</span><span class="small muted" style="flex:1 1 auto;text-align:right">${nt ? `${nf(nt.min - c.lifetime)} pts para ${esc(nt.name)}` : 'Nivel máximo'}</span></div>
       <div class="bar"><i style="width:${pct}%"></i></div>
       ${s.rules.puntosCumple && b.birth ? `<p class="small muted">${c.bday === TODAY.slice(0, 4) ? `¡Feliz cumple! Ya recibiste tus ${nf(s.rules.puntosCumple)} pts de regalo.` : `El ${fbday(b.birth)} te regala ${nf(s.rules.puntosCumple)} pts por tu cumpleaños.`}</p>` : ''}
+      <div>${siteBtn(s)}</div>
       <form class="row" data-form="buyerPurchase"><label class="f">Simular compra en ${esc(s.domain)}<input id="bp-amount" name="amount" type="number" min="100" step="100" value="30000"></label><button class="btn pri">Comprar</button></form>
     </section>
     <section class="stack"><div class="sec">Canjeá tus puntos</div><div class="grid">
@@ -1015,6 +1043,7 @@ const acts = {
       <li><b>Tarjetas en la wallet.</b> Se simula “Agregar a Apple Wallet / Google Wallet”. En la versión real, Apple pide firmar cada tarjeta con una cuenta de desarrollador de Apple, y Google usa la API de Google Wallet para tarjetas de fidelidad. En los dos casos el saldo se puede actualizar a distancia.</li>
       <li><b>Formato.</b> El prototipo se muestra como app de celular. Para la versión real conviene empezar como web app instalable (sin pasar por las tiendas de apps) y evaluar una app nativa después.</li>
       <li><b>Puntos ZIGEME (generales).</b> Solo los suman las compras online que llegan de Tienda Nube o Shopify: 1 punto cada $ 1.000 (supuesto). Las compras que el comercio carga a mano suman solo puntos de la tienda.</li>
+      <li><b>Cupón de bienvenida.</b> Cada comercio puede ofrecer un % de descuento a los socios de ZIGEME que todavía no le compraron. Vale una vez por cliente; en la versión real el cupón se crea en Tienda Nube o Shopify por API.</li>
       <li><b>Canje de puntos ZIGEME.</b> Se acumulan y se ven en la tarjeta de socio; el catálogo de canjes generales queda para la segunda etapa.</li>
           </ol>
     <div class="row"><button class="btn danger" data-act="reset">Reiniciar demo</button><button class="btn pri" data-act="closeModal">Listo</button></div>`);
@@ -1025,6 +1054,11 @@ const acts = {
     if (v === 'buyer') { S.session = { type: 'buyer', dni: '30123456' }; S.brandId = null }
     else { S.session = { type: 'seller', companyId: 'c1', storeId: S.session?.storeId && S.session.type === 'seller' ? S.session.storeId : 's1' }; S.view = 'resumen' }
     ui.signup = null; ui.btab = 'marcas'; save(); render(); toTop();
+  },
+  visit(id) { toast(`En la versión real abre ${esc(store(id).domain)} en una pestaña nueva. Acá es una marca inventada.`) },
+  copy(v) {
+    const done = () => toast(`Código ${esc(v)} copiado`);
+    try { navigator.clipboard.writeText(v).then(done, () => toast(`Copiá el código: ${esc(v)}`)) } catch (e) { toast(`Copiá el código: ${esc(v)}`) }
   },
   removeLogo() { delete curStore().logo; save(); render(); toast('Logo quitado') },
   setTheme(v) { try { localStorage.setItem('zigeme-theme', v) } catch (e) {} applyTheme(v); render(); toast(v === 'dark' ? 'Modo oscuro activado' : v === 'light' ? 'Modo claro activado' : 'La app sigue la configuración del celular') },
@@ -1152,6 +1186,7 @@ const forms = {
     ui.err = ''; ui.signup = null; S.session = { type: 'buyer', dni: n }; S.brandId = null; save(); render();
     toast(found.length ? `Email verificado. Se acreditaron tus puntos pendientes en ${found.length} tienda${found.length > 1 ? 's' : ''}` : 'Cuenta creada. Comprá en una tienda adherida para empezar a sumar.');
   },
+  welcome(d) { curStore().welcome = { active: !!d.active, pct: Math.max(1, Math.min(90, +d.pct || 10)), code: (d.code || '').trim().toUpperCase().replace(/\s+/g, '') }; save(); render(); toast(d.active ? 'Cupón de bienvenida guardado' : 'Cupón de bienvenida desactivado') },
   rules(d) { const st = curStore(); st.rules = { pesosPorPunto: +d.pesosPorPunto, bonoBienvenida: +d.bonoBienvenida, vencimientoMeses: +d.vencimientoMeses, puntosCumple: +d.puntosCumple }; save(); render(); toast('Reglas guardadas') },
   tiers() { const st = curStore(); readTiers(st); save(); render(); toast('Niveles guardados') },
   addReward(d) { curStore().rewards.push({ id: 'r' + uid(), type: d.type, name: d.name.trim(), cost: +d.cost, stock: d.stock === '' ? null : +d.stock, active: true }); save(); render(); toast('Canje agregado') },
