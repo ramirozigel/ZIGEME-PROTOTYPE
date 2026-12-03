@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ZIGEME con marcas de ejemplo</title>
+<title>ZIGEME</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
@@ -275,7 +275,7 @@ button.li { cursor: pointer } button.li:hover { background: var(--sunk) }
 <script>
 /* ================= Datos simulados ================= */
 const TODAY = '2026-12-02';
-const KEY = 'zigeme-ejemplos-v3';
+const KEY = 'zigeme-ejemplos-v4';
 const GEN_RATE = 1000; // puntos ZIGEME: 1 cada $ 1.000 en compras online
 
 function seed() {
@@ -349,8 +349,9 @@ function seed() {
   };
 }
 
+const PESOS_POR_PUNTO = 1000; // tasa única de la red: 1 punto cada $ 1.000 (tienda y ZIGEME)
 function mkStore(id, name, platform, domain, color, connectedAt, extra) {
-  return Object.assign({
+  return toNetworkRate(Object.assign({
     id, name, platform, domain, color, connected: true, connectedAt, category: 'Otros', blurb: '',
     rules: { pesosPorPunto: 100, bonoBienvenida: 200, vencimientoMeses: 12, puntosCumple: 500 },
     tiers: [
@@ -364,7 +365,19 @@ function mkStore(id, name, platform, domain, color, connectedAt, extra) {
     ],
     raffles: [], customers: [], activity: [], coupons: [],
     welcome: { active: true, pct: 10, code: 'ZIGEME10-' + name.replace(/[^A-Za-z]/g, '').slice(0, 5).toUpperCase() },
-  }, extra);
+  }, extra));
+}
+// Los datos de ejemplo estaban pensados a 1 punto cada $ 100: se pasan a la tasa de la red (÷10).
+function toNetworkRate(st) {
+  if (st.rules.pesosPorPunto === PESOS_POR_PUNTO) return st;
+  const q = n => Math.round(n / 10);
+  st.rules = Object.assign({}, st.rules, { pesosPorPunto: PESOS_POR_PUNTO, bonoBienvenida: q(st.rules.bonoBienvenida), puntosCumple: q(st.rules.puntosCumple || 0) });
+  st.tiers = st.tiers.map(t => Object.assign({}, t, { min: q(t.min) }));
+  st.rewards = st.rewards.map(x => Object.assign({}, x, { cost: Math.max(1, q(x.cost)) }));
+  st.raffles = st.raffles.map(f => Object.assign({}, f, { minPoints: q(f.minPoints), cost: q(f.cost) }));
+  st.customers = st.customers.map(c => Object.assign({}, c, { points: q(c.points), lifetime: q(c.lifetime) }));
+  st.activity = st.activity.map(a => Object.assign({}, a, { pts: q(a.pts) }));
+  return st;
 }
 
 let S;
@@ -790,7 +803,7 @@ function sReglas(st) {
   return `${sHead('Reglas de puntos', 'Cuántos puntos da cada compra y cuándo vencen.', st)}
   <form class="card" data-form="rules">
     <div class="row">
-      <label class="f">Pesos por cada punto <span class="h">Con $ 100, una compra de $ 25.000 da 250 puntos</span><input id="ru-ppp" name="pesosPorPunto" type="number" min="1" value="${r.pesosPorPunto}" required></label>
+      <label class="f">Pesos por cada punto <span class="h">Tasa única de toda la red: 1 punto cada $ 1.000</span><input id="ru-ppp" name="pesosPorPunto" type="number" value="${r.pesosPorPunto}" readonly></label>
       <label class="f">Bono de bienvenida <span class="h">Puntos extra en la primera compra</span><input id="ru-bono" name="bonoBienvenida" type="number" min="0" value="${r.bonoBienvenida}" required></label>
       <label class="f">Vencimiento <span class="h">Meses sin comprar hasta que vencen</span><input id="ru-venc" name="vencimientoMeses" type="number" min="1" value="${r.vencimientoMeses}" required></label>
       <label class="f">Regalo de cumpleaños <span class="h">Puntos el día del cumple · 0 = desactivado</span><input id="ru-cumple" name="puntosCumple" type="number" min="0" value="${r.puntosCumple ?? 0}" required></label>
@@ -809,12 +822,17 @@ function sCanjes(st) {
       <div class="acts"><button class="btn sm" data-act="toggleReward" data-v="${r.id}">${r.active ? 'Pausar' : 'Activar'}</button><button class="btn sm danger" data-act="delReward" data-v="${r.id}">Borrar</button></div>
     </div>`).join('') || '<p class="muted small" style="padding:14px">No hay canjes cargados.</p>'}
   </div>
+  <div class="card">
+    <div class="head"><h3>Cupones generados por canjes</h3><span class="chip ok">● Creados en ${PLAT[st.platform].name}</span></div>
+    <p class="small muted">Cada vez que un cliente canjea puntos, ZIGEME crea el cupón en tu tienda automáticamente, con uso único y para ese cliente.</p>
+    ${st.coupons.length ? `<div class="tbl-wrap"><table><thead><tr><th>Código</th><th>Cliente</th><th>Canje</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>${st.coupons.map(k => { const c = custOf(st, k.email); return `<tr><td><span class="code">${esc(k.code)}</span></td><td>${esc(c ? c.name : k.email)}</td><td>${esc(k.reward)}</td><td class="mono">${fdate(k.date)}</td><td>${k.used ? '<span class="chip">Usado</span>' : '<span class="chip ok">Sin usar</span>'}</td></tr>` }).join('')}</tbody></table></div>` : '<p class="small muted">Todavía no hubo canjes.</p>'}
+  </div>
   <form class="card" data-form="addReward">
     <h3>Nuevo canje</h3>
     <div class="row">
       <label class="f">Tipo<select id="ar-type" name="type"><option value="cupon">Cupón de descuento</option><option value="envio">Envío gratis</option><option value="producto">Producto de regalo</option></select></label>
       <label class="f">Nombre<input id="ar-name" name="name" required placeholder="Ej: 20% off en almohadones"></label>
-      <label class="f">Costo en puntos<input id="ar-cost" name="cost" type="number" min="1" required value="1000"></label>
+      <label class="f">Costo en puntos<input id="ar-cost" name="cost" type="number" min="1" required value="100"></label>
       <label class="f">Stock <span class="h">Vacío = sin límite</span><input id="ar-stock" name="stock" type="number" min="0"></label>
     </div>
     <div class="row"><button class="btn pri">Agregar canje</button></div>
@@ -858,8 +876,8 @@ function sSorteos(st) {
       <label class="f">Premio<input id="af-prize" name="prize" required placeholder="Ej: Voucher de $ 50.000"></label>
     </div>
     <div class="row">
-      <label class="f">Puntos mínimos para participar<input id="af-min" name="minPoints" type="number" min="0" value="1000" required></label>
-      <label class="f">Costo por chance <span class="h">0 = gratis</span><input id="af-cost" name="cost" type="number" min="0" value="100" required></label>
+      <label class="f">Puntos mínimos para participar<input id="af-min" name="minPoints" type="number" min="0" value="100" required></label>
+      <label class="f">Costo por chance <span class="h">0 = gratis</span><input id="af-cost" name="cost" type="number" min="0" value="10" required></label>
       <label class="f">Cierra el<input id="af-ends" name="ends" type="date" value="2026-12-31" required></label>
     </div>
     <div class="row"><button class="btn pri">Crear sorteo</button></div>
@@ -1018,7 +1036,7 @@ function viewBrand(b, s) {
         ${f.winner ? `<p class="note">Ya se sorteó. Ganó ${esc(f.winner.name)}.</p>` : `<div class="cost reward"><span class="small">${e ? `Tenés ${e.n} chance${e.n > 1 ? 's' : ''}` : 'Todavía no participás'}</span><button class="btn sm pri" data-act="enter" data-v="${f.id}" ${ok ? '' : 'disabled'}>${ok ? 'Sumar una chance' : `Necesitás ${nf(Math.max(f.minPoints, f.cost))} pts`}</button></div>`}
       </div>` }).join('') || '<p class="muted small">No hay sorteos activos en esta marca.</p>'}
     </div></section>
-    ${coupons.length ? `<section class="stack"><div class="sec">Mis cupones</div><div class="tbl-wrap"><table><thead><tr><th>Código</th><th>Canje</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>${coupons.map(k => `<tr><td><span class="code">${k.code}</span></td><td>${esc(k.reward)}</td><td class="mono">${fdate(k.date)}</td><td>${k.used ? '<span class="chip">Usado</span>' : '<span class="chip ok">Disponible</span>'}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
+    ${coupons.length ? `<section class="stack"><div class="sec">Mis cupones</div><div class="tbl-wrap"><table><thead><tr><th>Código</th><th>Canje</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>${coupons.map(k => `<tr><td><span class="code">${k.code}</span></td><td>${esc(k.reward)}</td><td class="mono">${fdate(k.date)}</td><td>${k.used ? '<span class="chip">Usado</span>' : '<span class="chip ok">Disponible · uso único</span>'}</td></tr>`).join('')}</tbody></table></div><p class="small muted">Cada cupón se crea en ${PLAT[s.platform].name} para vos y vale una sola vez.</p></section>` : ''}
     <section class="stack"><div class="sec">Mis movimientos</div>${activityTable(mine, false)}</section>
   </main>`;
 }
@@ -1037,12 +1055,12 @@ const acts = {
       <li><b>Cuenta de cliente.</b> DNI (obligatorio, 7 u 8 números, único), email y clave, con consentimiento según la Ley 25.326. El email se verifica con un código (simulado).</li>
       <li><b>Fecha de nacimiento.</b> Obligatoria al registrarse; solo mayores de 18 (por los sorteos). Sirve para segmentar por edad y para el regalo de cumpleaños, que cada marca configura y se acredita una vez por año el día del cumple.</li>
       <li><b>Puntos pendientes.</b> Las compras se asocian a la persona por email o DNI. Si todavía no tiene cuenta, los puntos quedan pendientes y se acreditan cuando se registra y verifica el email.</li>
-      <li><b>Puntos.</b> 1 punto cada $ 100 (configurable), bono en la primera compra, multiplicador por nivel. Los niveles se calculan con los puntos acumulados históricos, no con el saldo.</li>
-      <li><b>Canjes.</b> Cada canje descuenta puntos y genera un código de cupón. En la versión real el cupón se crea en la tienda por API.</li>
+      <li><b>Puntos.</b> 1 punto cada $ 1.000 en todas las marcas (tasa única de la red, definida por Ramiro), bono en la primera compra, multiplicador por nivel. Los niveles se calculan con los puntos acumulados históricos, no con el saldo.</li>
+      <li><b>Canjes.</b> Cada canje descuenta puntos y crea automáticamente un cupón de uso único para ese cliente en Tienda Nube o Shopify (por la API de cada plataforma). El comercio ve todos los cupones generados en Canjes.</li>
       <li><b>Sorteos.</b> Participa quien tenga el mínimo de puntos en esa marca; cada chance puede costar puntos. Falta revisar el marco legal de sorteos en Argentina.</li>
       <li><b>Tarjetas en la wallet.</b> Se simula “Agregar a Apple Wallet / Google Wallet”. En la versión real, Apple pide firmar cada tarjeta con una cuenta de desarrollador de Apple, y Google usa la API de Google Wallet para tarjetas de fidelidad. En los dos casos el saldo se puede actualizar a distancia.</li>
       <li><b>Formato.</b> El prototipo se muestra como app de celular. Para la versión real conviene empezar como web app instalable (sin pasar por las tiendas de apps) y evaluar una app nativa después.</li>
-      <li><b>Puntos ZIGEME (generales).</b> Solo los suman las compras online que llegan de Tienda Nube o Shopify: 1 punto cada $ 1.000 (supuesto). Las compras que el comercio carga a mano suman solo puntos de la tienda.</li>
+      <li><b>Puntos ZIGEME (generales).</b> Solo los suman las compras online que llegan de Tienda Nube o Shopify: 1 punto cada $ 1.000, igual que los puntos de marca. Las compras que el comercio carga a mano suman solo puntos de la tienda.</li>
       <li><b>Cupón de bienvenida.</b> Cada comercio puede ofrecer un % de descuento a los socios de ZIGEME que todavía no le compraron. Vale una vez por cliente; en la versión real el cupón se crea en Tienda Nube o Shopify por API.</li>
       <li><b>Canje de puntos ZIGEME.</b> Se acumulan y se ven en la tarjeta de socio; el catálogo de canjes generales queda para la segunda etapa.</li>
           </ol>
@@ -1127,7 +1145,7 @@ const acts = {
     s.coupons.unshift({ code: k, email: c.email, reward: r.name, date: TODAY, used: false });
     s.activity.unshift({ t: 'canje', email: c.email, name: c.name, pts: -r.cost, detail: r.name, date: TODAY });
     save(); render();
-    modal(`<span class="eyebrow">Canje confirmado</span><h2>${esc(r.name)}</h2><p>Usá este código en el checkout de ${esc(s.name)}:</p><p><span class="code" style="font-size:1.3rem">${k}</span></p><p class="small muted">En la versión real el cupón se crea en ${PLAT[s.platform].name} al momento del canje.</p><div class="row"><button class="btn pri" data-act="closeModal">Listo</button></div>`);
+    modal(`<span class="eyebrow">Canje confirmado</span><h2>${esc(r.name)}</h2><p>Usá este código en el checkout de ${esc(s.name)}:</p><p><span class="code" style="font-size:1.3rem">${k}</span></p><p class="note small"><b>Uso único.</b> Este cupón se creó automáticamente en ${PLAT[s.platform].name} solo para vos y vale una sola vez. Lo encontrás en Mis cupones de ${esc(s.name)}.</p><div class="row"><button class="btn pri" data-act="closeModal">Listo</button></div>`);
   },
   enter(id) {
     const b = buyer(), s = store(S.brandId), c = custFor(s, b), f = s.raffles.find(f => f.id === id);
@@ -1187,7 +1205,7 @@ const forms = {
     toast(found.length ? `Email verificado. Se acreditaron tus puntos pendientes en ${found.length} tienda${found.length > 1 ? 's' : ''}` : 'Cuenta creada. Comprá en una tienda adherida para empezar a sumar.');
   },
   welcome(d) { curStore().welcome = { active: !!d.active, pct: Math.max(1, Math.min(90, +d.pct || 10)), code: (d.code || '').trim().toUpperCase().replace(/\s+/g, '') }; save(); render(); toast(d.active ? 'Cupón de bienvenida guardado' : 'Cupón de bienvenida desactivado') },
-  rules(d) { const st = curStore(); st.rules = { pesosPorPunto: +d.pesosPorPunto, bonoBienvenida: +d.bonoBienvenida, vencimientoMeses: +d.vencimientoMeses, puntosCumple: +d.puntosCumple }; save(); render(); toast('Reglas guardadas') },
+  rules(d) { const st = curStore(); st.rules = { pesosPorPunto: PESOS_POR_PUNTO, bonoBienvenida: +d.bonoBienvenida, vencimientoMeses: +d.vencimientoMeses, puntosCumple: +d.puntosCumple }; save(); render(); toast('Reglas guardadas') },
   tiers() { const st = curStore(); readTiers(st); save(); render(); toast('Niveles guardados') },
   addReward(d) { curStore().rewards.push({ id: 'r' + uid(), type: d.type, name: d.name.trim(), cost: +d.cost, stock: d.stock === '' ? null : +d.stock, active: true }); save(); render(); toast('Canje agregado') },
   addRaffle(d) { curStore().raffles.unshift({ id: 'f' + uid(), name: d.name.trim(), prize: d.prize.trim(), minPoints: +d.minPoints, cost: +d.cost, ends: d.ends, entries: [], winner: null }); save(); render(); toast('Sorteo creado') },
