@@ -1,0 +1,1172 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZIGEME</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: "billetera soleada". Bloque amarillo con el saldo arriba, listas simples abajo; el panel de la tienda usa la misma paleta con navegación lateral. */
+:root {
+  --bg: #f7f7fb; --surface: #ffffff; --sunk: #f0f1f7; --ink: #22264b; --muted: #74789a; --line: #e6e8f1;
+  --sun: #ffcf3f; --sun-soft: #fff4cc; --sun-ink: #22264b;
+  --accent: #22264b; --accent-ink: #ffffff; --accent-soft: #fff4cc;
+  --pop: #e0553a; --pop-soft: #ffe9e2; --pop-ink: #c2412a;
+  --ok: #1f8a4c; --warn: #b5650a; --bad: #d12f2f;
+  --f-display: "Rubik", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "Rubik", system-ui, sans-serif;
+  --f-code: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --r: 18px; --frame: #15172e;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12142b; --surface: #1b1e3d; --sunk: #161936; --ink: #f4f3ee; --muted: #a3a6c4; --line: #2b2f55;
+  --sun: #ffcf3f; --sun-soft: #2f2c3a; --sun-ink: #22264b;
+  --accent: #ffcf3f; --accent-ink: #22264b; --accent-soft: #2f2f50;
+  --pop: #ff8a6b; --pop-soft: #3a2236; --pop-ink: #ffb4a0;
+  --ok: #5fd08f; --warn: #f2b056; --bad: #ff7a7a; --frame: #34396a; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12142b; --surface: #1b1e3d; --sunk: #161936; --ink: #f4f3ee; --muted: #a3a6c4; --line: #2b2f55;
+  --sun: #ffcf3f; --sun-soft: #2f2c3a; --sun-ink: #22264b;
+  --accent: #ffcf3f; --accent-ink: #22264b; --accent-soft: #2f2f50;
+  --pop: #ff8a6b; --pop-soft: #3a2236; --pop-ink: #ffb4a0;
+  --ok: #5fd08f; --warn: #f2b056; --bad: #ff7a7a; --frame: #34396a; color-scheme: dark }
+
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5 }
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; margin: 0; text-wrap: balance; letter-spacing: -0.02em }
+h1 { font-size: 1.9rem; font-weight: 800 } h2 { font-size: 1.35rem; font-weight: 700 } h3 { font-size: 1.05rem; font-weight: 700 }
+p { margin: 0 }
+.muted { color: var(--muted) } .small { font-size: 0.85rem } .mono { font-family: var(--f-mono); font-variant-numeric: tabular-nums }
+.wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+button, input, select { font: inherit; color: inherit }
+button { cursor: pointer }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+
+/* Barra superior */
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface) }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line) }
+.top-in { display: flex; align-items: center; gap: 12px; padding-block: 10px; flex-wrap: wrap; max-width: 1200px; margin: 0 auto }
+.logo { font-family: var(--f-display); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px }
+.logo-dot { width: 26px; height: 26px; border-radius: 50%; background: var(--sun); display: grid; place-items: center; color: var(--sun-ink); font-size: 0.75rem; font-weight: 800 }
+.tag-proto { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; background: var(--sun-soft); color: var(--ink); padding: 2px 8px; border-radius: 99px }
+.top-sp { flex: 1 }
+.who { font-size: 0.85rem; color: var(--muted) }
+
+/* Botones y campos */
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 9px 16px; border-radius: 99px; font-weight: 500; font-size: 0.9rem }
+.btn:hover { border-color: var(--accent) }
+.btn.pri { background: var(--accent); color: var(--accent-ink); border-color: var(--accent) }
+.btn.pri:hover { filter: brightness(1.08) }
+.btn.ghost { background: transparent; border-color: transparent; color: var(--muted) }
+.btn.ghost:hover { color: var(--ink) }
+.btn.danger { color: var(--bad) }
+.btn:disabled { opacity: 0.45; cursor: not-allowed }
+.btn.sm { padding: 6px 12px; font-size: 0.8rem }
+label.f { display: grid; gap: 4px; font-size: 0.85rem; font-weight: 600; min-width: 0 }
+label.f span.h { font-weight: 400; color: var(--muted); font-size: 0.8rem }
+input, select { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 12px; width: 100%; min-width: 0 }
+input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; border-color: transparent }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end }
+.row > * { flex: 1 1 160px }
+.row > .btn { flex: 0 0 auto }
+.err { color: var(--bad); font-size: 0.85rem }
+
+/* Superficies */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; display: grid; gap: 12px; min-width: 0 }
+.stack { display: grid; gap: 16px }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)) }
+.kpis { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px }
+.kpi b { display: block; font-family: var(--f-mono); font-weight: 800; letter-spacing: -0.02em; font-size: 1.6rem; font-variant-numeric: tabular-nums }
+.kpi span { font-size: 0.8rem; color: var(--muted) }
+.eyebrow { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted) }
+.chip { display: inline-flex; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 600; padding: 2px 9px; border-radius: 99px; background: var(--sunk); color: var(--muted); white-space: nowrap }
+.chip.tn { background: var(--sun-soft); color: var(--ink) }
+.chip.sh { background: var(--pop-soft); color: var(--pop-ink) }
+.chip.ok { color: var(--ok) } .chip.warn { color: var(--warn) }
+.pts { font-weight: 700; color: var(--pop-ink); background: var(--pop-soft); padding: 2px 10px; border-radius: 99px; white-space: nowrap; font-variant-numeric: tabular-nums }
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface) }
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap }
+th { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; background: var(--sunk) }
+tr:last-child td { border-bottom: 0 }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-family: var(--f-mono) }
+.plus { color: var(--ok) } .minus { color: var(--bad) }
+.note { background: var(--sun-soft); color: var(--ink); border-radius: 8px; padding: 10px 12px; font-size: 0.85rem }
+.note b { font-weight: 700 }
+
+/* Panel de tienda */
+.shell { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 24px; max-width: 1200px; margin: 0 auto; padding-block: 22px 60px }
+.side { display: grid; gap: 4px; align-content: start; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 72px) }
+.side button { text-align: left; border: 0; background: transparent; padding: 9px 14px; border-radius: 99px; font-weight: 500; color: var(--muted) }
+.side button:hover { background: var(--sunk); color: var(--ink) }
+.side button.on { background: var(--sun); color: var(--sun-ink); font-weight: 700 }
+.switcher { display: grid; gap: 6px; margin-bottom: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--line) }
+.main { display: grid; gap: 20px; align-content: start; min-width: 0 }
+.head { display: flex; gap: 12px; align-items: end; justify-content: space-between; flex-wrap: wrap }
+@media (max-width: 780px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 14px }
+  .side { position: static; display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
+  .side button { white-space: nowrap; padding: 6px 11px; border: 1px solid var(--line) }
+  .switcher { flex: 1 1 100%; grid-template-columns: minmax(0, 1fr) auto; align-items: end; margin-bottom: 4px; padding-bottom: 10px }
+  .switcher .btn { border: 1px solid var(--line) }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .kpi b { font-size: 1.2rem }
+}
+
+/* Lista de items (canjes, niveles, sorteos) */
+.item { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line) }
+.item:last-child { border-bottom: 0 }
+.ico { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; background: var(--sun-soft); font-weight: 800; font-size: 0.78rem; color: var(--ink) }
+.list { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r) }
+.acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: end }
+@media (max-width: 520px) { .item { grid-template-columns: auto minmax(0, 1fr) } .item .acts { grid-column: 1 / -1; justify-content: start } }
+
+/* Acceso */
+.auth { max-width: 980px; margin: 0 auto; padding-block: 36px 60px; display: grid; gap: 28px; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-items: start }
+.auth-intro { display: grid; gap: 14px; padding-top: 8px }
+.auth-intro { background: var(--sun); color: var(--sun-ink); border-radius: 28px; padding: 28px }
+.auth-intro h1 { font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 800 }
+.auth-intro .eyebrow, .auth-intro p.muted, .auth-intro ul { color: rgb(34 38 75 / 0.75) }
+.auth-intro ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--muted) }
+.tabs { display: flex; gap: 4px; background: var(--sunk); border-radius: 99px; padding: 4px }
+.tabs button { flex: 1; border: 0; background: transparent; padding: 9px; border-radius: 99px; font-weight: 500; color: var(--muted) }
+.tabs button.on { background: var(--accent); color: var(--accent-ink); font-weight: 700 }
+.steps { display: flex; gap: 8px; font-size: 0.8rem; color: var(--muted); flex-wrap: wrap }
+.steps span.on { color: var(--ink); font-weight: 700; background: var(--sun); padding: 0 8px; border-radius: 99px }
+.plat { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px }
+.plat button { min-width: 0; overflow-wrap: anywhere }
+.plat button { border: 1.5px solid var(--line); background: var(--surface); border-radius: 10px; padding: 14px; text-align: left; display: grid; gap: 2px }
+.plat button.on { border-color: var(--sun); background: var(--sun-soft) }
+.plat b { font-family: var(--f-display); font-size: 1.05rem }
+.oauth { border: 2px dashed var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 12px }
+.oauth ul { margin: 0; padding-left: 18px; display: grid; gap: 4px }
+@media (max-width: 780px) { .auth { grid-template-columns: minmax(0, 1fr); padding-block: 20px 40px } }
+
+/* Cliente */
+.buyer { max-width: 980px; margin: 0 auto; padding-block: 22px 60px; display: grid; gap: 22px }
+.hero-b { margin-top: -22px }
+.brand { cursor: pointer; text-align: left; font: inherit; color: inherit }
+.brand:hover { border-color: var(--accent) }
+.brand-top { display: flex; align-items: center; gap: 10px }
+.mono-av { width: 44px; height: 44px; border-radius: 14px; flex: 0 0 auto; display: grid; place-items: center; color: #fff; font-family: var(--f-display); font-weight: 800 }
+.bal { font-size: 2.6rem; font-weight: 800; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1 }
+.bal small { font-size: 1rem; font-weight: 500; letter-spacing: 0 }
+.bar { height: 8px; background: var(--sunk); border-radius: 99px; overflow: hidden }
+.bar i { display: block; height: 100%; background: var(--sun); border-radius: 99px }
+.hero-b { background: var(--sun); color: var(--sun-ink); border-radius: 0 0 28px 28px; padding: 26px 22px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) }
+@media (max-width: 680px) { .hero-b { grid-template-columns: minmax(0, 1fr) } }
+.reward { display: grid; gap: 8px; align-content: space-between }
+.reward .cost { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+.code { font-family: var(--f-code); font-weight: 700; background: var(--sunk); padding: 3px 8px; border-radius: 6px; letter-spacing: 0.04em }
+
+/* Billetera: bloque amarillo y listas */
+.sunhero { background: var(--sun); color: var(--sun-ink); border-radius: 0 0 28px 28px; padding: 22px 22px 26px; display: grid; gap: 14px; margin-top: -22px }
+.sunhero .bal small, .hero-b .small, .hero-b .muted { color: rgb(34 38 75 / 0.72) }
+.hero-b .bar, .sunhero .bar { background: rgb(34 38 75 / 0.14) } .hero-b .bar i, .sunhero .bar i { background: #22264b }
+.hero-b .chip { background: rgb(34 38 75 / 0.1); color: #22264b }
+.hero-b input { background: #fff; color: #22264b; border-color: transparent }
+.hero-b .btn { background: #22264b; color: #fff; border-color: #22264b }
+.sunhero .row > *, .screen .sunhero .row > * { flex: 0 0 auto } .sunhero .row > .top-sp, .screen .sunhero .row > .top-sp { flex: 1 }
+.quick { display: flex; gap: 8px; flex-wrap: wrap }
+.quick button { border: 0; border-radius: 99px; padding: 9px 14px; font-weight: 500; background: rgb(34 38 75 / 0.1); color: #22264b }
+.quick button.main { background: #22264b; color: #fff }
+.sec { font-size: 0.78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 4px }
+.li { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 4px; border: 0; border-bottom: 1px solid var(--line); background: transparent; width: 100%; text-align: left; font: inherit; color: inherit }
+button.li { cursor: pointer } button.li:hover { background: var(--sunk) }
+.li b { font-weight: 500; display: block } .li span.s { font-size: 0.82rem; color: var(--muted) }
+.li strong { font-weight: 700; font-size: 1.1rem; font-variant-numeric: tabular-nums }
+.promo { background: var(--pop-soft); border-radius: 18px; padding: 14px 16px; display: grid; gap: 4px }
+.promo .k { color: var(--pop); font-weight: 700; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em }
+.home { display: grid; gap: 10px }
+@media (min-width: 820px) { .home-cols { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 28px; align-items: start } }
+
+/* Formato app: teléfono en compu, pantalla completa en celular */
+.stage { display: flex; gap: 48px; justify-content: center; align-items: flex-start; max-width: 1100px; margin: 0 auto; padding-block: 28px 40px }
+.aside { flex: 0 1 360px; display: grid; gap: 14px; position: sticky; top: 28px }
+.aside h1 { font-size: 1.7rem } .aside .acts { justify-content: start }
+.aside ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--muted); font-size: 0.9rem }
+.device { position: relative; flex: 0 0 auto; width: 392px; height: 832px; border: 11px solid var(--frame); border-radius: 52px; overflow: hidden; background: var(--bg); box-shadow: 0 24px 60px rgb(21 23 46 / 0.25) }
+.screen { height: 100%; display: flex; flex-direction: column; overflow: hidden }
+.view::-webkit-scrollbar { display: none }
+.status { display: flex; justify-content: space-between; padding: 12px 28px 6px; font-weight: 700; font-size: 0.8rem; flex: 0 0 auto }
+.status.sunny { background: var(--sun); color: #22264b }
+.view { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding-bottom: 28px; scroll-padding: 64px 0 24px }
+.appbar { display: flex; align-items: center; gap: 10px; padding: 10px 16px; position: sticky; top: 0; z-index: 4; background: var(--bg) }
+.appbar h2 { flex: 1; font-size: 1.15rem }
+.appbar .iconbtn { width: 38px; height: 38px; border-radius: 50%; border: 0; background: var(--sunk); display: grid; place-items: center; font-weight: 700 }
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: #22264b; color: var(--sun); display: grid; place-items: center; font-size: 0.78rem; font-weight: 700; border: 0 }
+.tabbar { position: relative; z-index: 4; display: flex; background: var(--surface); border-top: 1px solid var(--line); padding: 8px 4px 16px; flex: 0 0 auto }
+.tabbar button { flex: 1; border: 0; background: none; display: grid; justify-items: center; gap: 3px; font-size: 0.7rem; color: var(--muted); padding: 2px 0 }
+.tabbar button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.tabbar button.on { color: var(--ink); font-weight: 700 }
+.tabbar button.on svg { stroke-width: 2.3 }
+.tabbar button.on .pip { background: var(--sun) }
+.pip { width: 36px; height: 4px; border-radius: 99px; background: transparent; margin-bottom: 2px }
+.screen .wrap { padding-left: 16px; padding-right: 16px }
+.screen .shell, .screen .buyer, .screen .auth { grid-template-columns: minmax(0, 1fr); padding-block: 4px 28px; gap: 18px; max-width: none }
+.screen .side { display: none }
+.screen .sunhero { margin: -4px -16px 0; border-radius: 0 0 28px 28px; padding-top: 6px }
+.screen h1 { font-size: 1.6rem }
+.screen .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)) } .screen .kpi b { font-size: 1.25rem }
+.screen .grid { grid-template-columns: minmax(0, 1fr) }
+.screen .item { grid-template-columns: auto minmax(0, 1fr) } .screen .item .acts { grid-column: 1 / -1; justify-content: start }
+.screen .item[style] { grid-template-columns: auto minmax(0, 1fr) !important }
+.screen .row > * { flex-basis: 140px }
+.screen .auth-intro { margin: 0 -16px; border-radius: 0 0 28px 28px; padding: 8px 22px 26px; gap: 10px }
+.screen .home-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px }
+
+/* Tarjetas para la wallet */
+.wcard { position: relative; border-radius: 20px; padding: 18px; display: grid; gap: 12px; min-height: 200px; overflow: hidden; box-shadow: 0 10px 24px rgb(21 23 46 / 0.18) }
+.wcard::after { content: ""; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; background: rgb(255 255 255 / 0.12) }
+.wcard .wtop { display: flex; align-items: center; gap: 10px; position: relative; z-index: 1 }
+.wcard .wname { font-weight: 800; font-size: 1.1rem; letter-spacing: -0.01em; flex: 1 }
+.wcard .wlbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; opacity: 0.75; font-weight: 700 }
+.wcard .wbig { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1 }
+.wcard .wbig small { font-size: 0.9rem; font-weight: 500; letter-spacing: 0 }
+.wcard .wfoot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: end; position: relative; z-index: 1 }
+.wcard .qr { width: 74px; height: 74px; background: #fff; border-radius: 10px; padding: 6px }
+.wcard .qr svg { width: 100%; height: 100%; display: block }
+.wcard .wben { font-size: 0.85rem; font-weight: 500; line-height: 1.3 }
+.wbtns { display: flex; gap: 8px; flex-wrap: wrap }
+.wbtn { flex: 1 1 130px; min-width: 0; border: 0; border-radius: 12px; background: #000; color: #fff; padding: 8px 12px; font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: left; line-height: 1.1; white-space: nowrap }
+.wbtn small { display: block; font-size: 0.66rem; font-weight: 400; opacity: 0.85 }
+.wbtn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8 }
+.wbtn.added { background: var(--sunk); color: var(--ink); cursor: default }
+.pass { border-radius: 18px; overflow: hidden; box-shadow: 0 10px 30px rgb(0 0 0 / 0.25) }
+
+@media (max-width: 560px) {
+  .stage { display: block; padding: 0 }
+  .aside { position: static; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px max(16px, env(safe-area-inset-right, 0px)) 8px max(16px, env(safe-area-inset-left, 0px)); background: var(--surface); border-bottom: 1px solid var(--line) }
+  .aside .desc { display: none }
+  .device { width: 100%; height: auto; border: 0; border-radius: 0; box-shadow: none; overflow: visible }
+  .screen { height: auto; overflow: visible; min-height: 100vh }
+  .view { overflow: visible; padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)) }
+  .status { display: none }
+  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px) }
+  .appbar { top: env(safe-area-inset-top, 0px) }
+  .screen .wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+  .device .ov, .device .toast { position: fixed }
+}
+
+/* Capas */
+.toast { position: absolute; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: #22264b; color: #fff; border-left: 4px solid var(--sun); padding: 10px 16px; border-radius: 10px; font-size: 0.9rem; z-index: 30; max-width: calc(100% - 32px); box-shadow: 0 6px 20px rgb(0 0 0 / 0.2) }
+.ov { position: absolute; inset: 0; background: rgb(0 0 0 / 0.45); z-index: 20; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)) }
+.modal { background: var(--surface); border-radius: 14px; padding: 22px; max-width: 620px; width: 100%; max-height: 85vh; overflow: auto; display: grid; gap: 12px }
+.modal ol { margin: 0; padding-left: 20px; display: grid; gap: 8px }
+@media (prefers-reduced-motion: no-preference) { .toast { animation: up 0.2s ease-out } @keyframes up { from { transform: translate(-50%, 8px); opacity: 0 } } }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+/* ================= Datos simulados ================= */
+const TODAY = '2026-12-02';
+const KEY = 'zigeme-proto-v5';
+const GEN_RATE = 1000; // puntos ZIGEME: 1 cada $ 1.000 en compras online
+
+function seed() {
+  const lupeCustomers = [
+    { dni: '30123456', name: 'Sofía Martínez', email: 'sofi.martinez@gmail.com', points: 2340, lifetime: 3140, orders: 7, spent: 286000, last: '2026-11-29' },
+    { dni: null, name: 'Martín Gómez', email: 'mgomez@hotmail.com', points: 410, lifetime: 410, orders: 2, spent: 39000, last: '2026-11-22' },
+    { dni: '28999111', name: 'Carla Ruiz', email: 'carlaruiz@gmail.com', points: 5620, lifetime: 7020, orders: 15, spent: 590000, last: '2026-11-30' },
+    { dni: '40111222', name: 'Julieta Paz', email: 'julipaz@yahoo.com.ar', points: 980, lifetime: 1580, orders: 4, spent: 121000, last: '2026-11-12' },
+    { dni: null, name: 'Diego Ferreyra', email: 'dferreyra@gmail.com', points: 260, lifetime: 260, orders: 1, spent: 6000, last: '2026-12-01' },
+  ];
+  return {
+    session: null, view: 'resumen', brandId: null,
+    companies: [
+      { id: 'c1', name: 'Lupe Group SRL', email: 'admin@lupegroup.com.ar', pass: 'demo1234', storeIds: ['s1', 's4'] },
+    ],
+    buyers: [
+      { dni: '30123456', name: 'Sofía Martínez', email: 'sofi.martinez@gmail.com', pass: 'demo1234', birth: '1983-12-09' },
+      { dni: '28999111', name: 'Carla Ruiz', email: 'carlaruiz@gmail.com', pass: 'demo1234', birth: '1979-03-14' },
+      { dni: '40111222', name: 'Julieta Paz', email: 'julipaz@yahoo.com.ar', pass: 'demo1234', birth: '1997-12-02' },
+    ],
+    stores: [
+      mkStore('s1', 'Lupe Deco', 'tiendanube', 'lupedeco.mitiendanube.com', '#b4532a', '2026-11-18', {
+        category: 'Deco y hogar', blurb: 'Textiles, velas y objetos para la casa.',
+        customers: lupeCustomers,
+        rewards: [
+          { id: 'r1', type: 'cupon', name: '10% off en tu próxima compra', cost: 800, stock: null, active: true },
+          { id: 'r2', type: 'envio', name: 'Envío gratis', cost: 500, stock: null, active: true },
+          { id: 'r3', type: 'producto', name: 'Vela de soja 200 g', cost: 1800, stock: 12, active: true },
+          { id: 'r4', type: 'cupon', name: '$ 5.000 de descuento', cost: 2500, stock: null, active: true },
+        ],
+        raffles: [
+          { id: 'f1', name: 'Sorteo de fin de año', prize: 'Set de mantas y almohadones (valor $ 85.000)', minPoints: 1500, cost: 100, ends: '2026-12-20',
+            entries: [{ email: 'carlaruiz@gmail.com', name: 'Carla Ruiz', n: 3 }, { email: 'julipaz@yahoo.com.ar', name: 'Julieta Paz', n: 1 }], winner: null },
+        ],
+        activity: [
+          { t: 'compra', email: 'dferreyra@gmail.com', name: 'Diego Ferreyra', pts: 260, detail: 'Orden #1043 · $ 6.000 + bienvenida', date: '2026-12-01' },
+          { t: 'canje', email: 'carlaruiz@gmail.com', name: 'Carla Ruiz', pts: -500, detail: 'Envío gratis', date: '2026-11-30' },
+          { t: 'compra', email: 'carlaruiz@gmail.com', name: 'Carla Ruiz', pts: 630, detail: 'Orden #1041 · $ 42.000', date: '2026-11-30' },
+          { t: 'sorteo', email: 'carlaruiz@gmail.com', name: 'Carla Ruiz', pts: -300, detail: '3 chances en Sorteo de fin de año', date: '2026-11-30' },
+          { t: 'compra', email: 'sofi.martinez@gmail.com', name: 'Sofía Martínez', pts: 190, detail: 'Carga manual · $ 19.000 (local)', manual: true, date: '2026-11-26' },
+          { t: 'compra', email: 'sofi.martinez@gmail.com', name: 'Sofía Martínez', pts: 456, detail: 'Orden #1039 · $ 38.000', gen: 38, date: '2026-11-29' },
+          { t: 'canje', email: 'sofi.martinez@gmail.com', name: 'Sofía Martínez', pts: -800, detail: '10% off en tu próxima compra', date: '2026-11-15' },
+        ],
+        coupons: [{ code: 'LUPE-8QK3TA', email: 'sofi.martinez@gmail.com', reward: '10% off en tu próxima compra', date: '2026-11-15', used: true }],
+      }),
+      mkStore('s4', 'Lupe Kids', 'shopify', 'lupekids.myshopify.com', '#6d5bd0', '2026-11-25', {
+        category: 'Infantil', blurb: 'Ropa y juguetes para chicos de 0 a 8 años.',
+        customers: [{ dni: null, name: 'Martín Gómez', email: 'mgomez@hotmail.com', points: 350, lifetime: 350, orders: 1, spent: 15000, last: '2026-11-28' }],
+        activity: [{ t: 'compra', email: 'mgomez@hotmail.com', name: 'Martín Gómez', pts: 350, detail: 'Orden #1001 · $ 15.000 + bienvenida', date: '2026-11-28' }],
+      }),
+      mkStore('s2', 'Mate & Co', 'shopify', 'mateyco.myshopify.com', '#2f7d4a', '2026-10-02', {
+        category: 'Almacén y mate', blurb: 'Yerbas seleccionadas, mates y accesorios.',
+        customers: [{ dni: '30123456', name: 'Sofía Martínez', email: 'sofi.martinez@gmail.com', points: 640, lifetime: 640, orders: 2, spent: 44000, last: '2026-11-20' }],
+        rewards: [
+          { id: 'r1', type: 'cupon', name: '15% off en yerbas', cost: 600, stock: null, active: true },
+          { id: 'r2', type: 'producto', name: 'Bombilla de alpaca', cost: 1500, stock: 5, active: true },
+        ],
+        raffles: [{ id: 'f1', name: 'Sorteo kit matero', prize: 'Mate de calabaza + termo 1 L', minPoints: 500, cost: 50, ends: '2026-12-15', entries: [], winner: null }],
+        activity: [{ t: 'compra', email: 'sofi.martinez@gmail.com', name: 'Sofía Martínez', pts: 220, detail: 'Orden #5512 · $ 22.000', gen: 22, date: '2026-11-20' }],
+      }),
+      mkStore('s3', 'Kiro Indumentaria', 'tiendanube', 'kiro.mitiendanube.com', '#1f4e8c', '2026-09-14', { category: 'Indumentaria', blurb: 'Básicos de algodón y denim hechos en Argentina.',
+        raffles: [{ id: 'f1', name: 'Sorteo de verano', prize: 'Gift card de $ 60.000', minPoints: 800, cost: 0, ends: '2026-12-28', entries: [], winner: null }] }),
+      mkStore('s5', 'Bruma Cosmética', 'shopify', 'brumacosmetica.myshopify.com', '#a3367a', '2026-11-03', { category: 'Belleza', blurb: 'Cosmética natural y vegana.', rules: { pesosPorPunto: 80, bonoBienvenida: 300, vencimientoMeses: 12, puntosCumple: 1000 },
+        rewards: [{ id: 'r1', type: 'producto', name: 'Bálsamo labial', cost: 900, stock: 30, active: true }, { id: 'r2', type: 'cupon', name: '20% off', cost: 1500, stock: null, active: true }] }),
+      mkStore('s6', 'Pampa Bikes', 'tiendanube', 'pampabikes.mitiendanube.com', '#b8860b', '2026-10-20', { category: 'Deportes', blurb: 'Bicis urbanas, repuestos y service.', rules: { pesosPorPunto: 200, bonoBienvenida: 500, vencimientoMeses: 18, puntosCumple: 300 } }),
+    ],
+  };
+}
+
+function mkStore(id, name, platform, domain, color, connectedAt, extra) {
+  return Object.assign({
+    id, name, platform, domain, color, connected: true, connectedAt, category: 'Otros', blurb: '',
+    rules: { pesosPorPunto: 100, bonoBienvenida: 200, vencimientoMeses: 12, puntosCumple: 500 },
+    tiers: [
+      { id: 't1', name: 'Bronce', min: 0, mult: 1 },
+      { id: 't2', name: 'Plata', min: 1500, mult: 1.2 },
+      { id: 't3', name: 'Oro', min: 5000, mult: 1.5 },
+    ],
+    rewards: [
+      { id: 'r1', type: 'cupon', name: '10% off', cost: 800, stock: null, active: true },
+      { id: 'r2', type: 'envio', name: 'Envío gratis', cost: 500, stock: null, active: true },
+    ],
+    raffles: [], customers: [], activity: [], coupons: [],
+  }, extra);
+}
+
+let S;
+function load() { try { const raw = localStorage.getItem(KEY); if (raw) { S = JSON.parse(raw); return } } catch (e) {} S = seed() }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch (e) {} }
+
+/* ================= Utilidades ================= */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ars = n => '$ ' + Math.round(n).toLocaleString('es-AR');
+const nf = n => Math.round(n).toLocaleString('es-AR');
+const dni = d => d ? String(d).replace(/\B(?=(\d{3})+(?!\d))/g, '.') : '';
+const fdate = d => { const [y, m, dd] = d.split('-'); return `${dd}/${m}/${y}` };
+const uid = () => Math.random().toString(36).slice(2, 8);
+const genCode = p => p + '-' + Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
+const norm = e => String(e || '').trim().toLowerCase();
+const store = id => S.stores.find(s => s.id === id);
+const PLAT = { tiendanube: { name: 'Tienda Nube', cls: 'tn', suffix: '.mitiendanube.com' }, shopify: { name: 'Shopify', cls: 'sh', suffix: '.myshopify.com' } };
+const platChip = p => `<span class="chip ${PLAT[p].cls}">${PLAT[p].name}</span>`;
+const RTYPE = { cupon: ['%', 'Cupón de descuento'], envio: ['ENV', 'Envío gratis'], producto: ['PRD', 'Producto de regalo'] };
+
+function ageOf(birth) { if (!birth) return null; const [y, m, d] = birth.split('-').map(Number); const [ty, tm, td] = TODAY.split('-').map(Number); return ty - y - ((tm < m || (tm === m && td < d)) ? 1 : 0) }
+function birthOf(c) { const b = S.buyers.find(b => norm(b.email) === norm(c.email) || (c.dni && b.dni === c.dni)); return b?.birth || null }
+const isBdayToday = birth => !!birth && birth.slice(5) === TODAY.slice(5);
+const isBdayMonth = birth => !!birth && birth.slice(5, 7) === TODAY.slice(5, 7);
+const CATS = ['Deco y hogar', 'Infantil', 'Almacén y mate', 'Indumentaria', 'Belleza', 'Deportes', 'Otros'];
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const fbday = birth => `${+birth.slice(8)} de ${MESES[+birth.slice(5, 7) - 1]}`;
+const SEGS = [['todos', 'Todos', () => true], ['18-24', '18 a 24', a => a >= 18 && a <= 24], ['25-34', '25 a 34', a => a >= 25 && a <= 34], ['35-44', '35 a 44', a => a >= 35 && a <= 44], ['45+', '45 o más', a => a >= 45], ['sin', 'Sin dato', a => a == null], ['cumple', 'Cumplen este mes', null]];
+function inSeg(c, seg) { const b = birthOf(c); if (seg === 'cumple') return isBdayMonth(b); const sg = SEGS.find(x => x[0] === seg); const a = ageOf(b); return seg === 'todos' || seg === 'sin' ? sg[2](a) : a != null && sg[2](a) }
+function creditBirthday(st, c) {
+  const y = TODAY.slice(0, 4); if (c.bday === y || !st.rules.puntosCumple) return 0;
+  c.bday = y; c.points += st.rules.puntosCumple; c.lifetime += st.rules.puntosCumple;
+  st.activity.unshift({ t: 'cumple', email: c.email, name: c.name, pts: st.rules.puntosCumple, detail: 'Regalo de cumpleaños', date: TODAY });
+  return st.rules.puntosCumple;
+}
+
+function tierOf(st, lifetime) { return [...st.tiers].sort((a, b) => b.min - a.min).find(t => lifetime >= t.min) || st.tiers[0] }
+function nextTier(st, lifetime) { return [...st.tiers].sort((a, b) => a.min - b.min).find(t => t.min > lifetime) }
+function custOf(st, email) { return st.customers.find(c => norm(c.email) === norm(email)) }
+function custFor(st, b) { return custOf(st, b.email) || st.customers.find(c => c.dni && c.dni === b.dni) }
+
+function purchase(st, { email, name, dniNum, amount, manual }) {
+  let c = custOf(st, email) || (dniNum && st.customers.find(c => c.dni === dniNum));
+  let bonus = 0;
+  if (!c) { c = { dni: dniNum || null, name, email: norm(email), points: 0, lifetime: 0, orders: 0, spent: 0, last: TODAY }; st.customers.push(c); bonus = st.rules.bonoBienvenida }
+  const tier = tierOf(st, c.lifetime);
+  const p = Math.floor(amount / st.rules.pesosPorPunto * tier.mult);
+  c.points += p + bonus; c.lifetime += p + bonus; c.orders++; c.spent += amount; c.last = TODAY;
+  const n = 1000 + st.activity.filter(a => a.t === 'compra').length + 50;
+  const gen = manual ? 0 : Math.floor(amount / GEN_RATE);
+  st.activity.unshift({ t: 'compra', email: c.email, name: c.name, pts: p + bonus, gen, manual: !!manual, detail: `${manual ? 'Carga manual' : `Orden #${n}`} · ${ars(amount)}${bonus ? ' + bienvenida' : ''}${tier.mult !== 1 ? ` · ${tier.name} x${tier.mult}` : ''}`, date: TODAY });
+  return { c, p, bonus, gen };
+}
+function genOf(b) {
+  return S.stores.reduce((a, s) => { const c = custFor(s, b); return c ? a + s.activity.filter(x => norm(x.email) === norm(c.email)).reduce((t, x) => t + (x.gen || 0), 0) : a }, 0);
+}
+
+/* ================= Estado de UI ================= */
+let ui = { authTab: 'cliente', signup: null, err: '', addStore: null, seg: 'todos' };
+let toastT;
+function toast(msg) { const l = document.getElementById('layer'); clearTimeout(toastT); l.querySelector('.toast')?.remove(); l.insertAdjacentHTML('beforeend', `<div class="toast" role="status">${msg}</div>`); toastT = setTimeout(() => l.querySelector('.toast')?.remove(), 3800) }
+function modal(html) { document.getElementById('layer').innerHTML = `<div class="ov" data-act="closeModal"><div class="modal" role="dialog" aria-modal="true" data-stop>${html}</div></div>` }
+let curForm = null;
+function fail(msg) {
+  const f = curForm; if (!f) { ui.err = msg; return render() }
+  let e = f.querySelector('.err');
+  if (!e) { e = document.createElement('p'); e.className = 'err'; e.setAttribute('role', 'alert'); f.insertBefore(e, f.querySelector('.row') || f.lastElementChild) }
+  e.textContent = msg;
+}
+function closeModal() { document.getElementById('layer').innerHTML = '' }
+
+function company() { return S.session?.type === 'seller' && S.companies.find(c => c.id === S.session.companyId) }
+function curStore() { return store(S.session.storeId) }
+function buyer() { return S.session?.type === 'buyer' && S.buyers.find(b => b.dni === S.session.dni) }
+
+/* ================= Render ================= */
+const IC = {
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  card: '<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>',
+  store: '<path d="M4 9l1.5-5h13L20 9M4 9h16v11H4zM4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M10 20v-5h4v5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  gift: '<rect x="3" y="8" width="18" height="5" rx="1"/><path d="M5 13v8h14v-8M12 8v13M12 8c-1-3-5-4-5-1.5S10 8 12 8zm0 0c1-3 5-4 5-1.5S14 8 12 8z"/>',
+  ticket: '<path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 1 0-4V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .7 3.2 2.3 3.7 5"/>',
+  wallet: '<rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 10h18M16 15h2"/>',
+};
+const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+
+function render() {
+  const app = document.getElementById('app');
+  const sess = S.session;
+  let view, tabs = '', sunny = false;
+  if (!sess) { view = viewAuth(); sunny = !ui.signup }
+  else if (sess.type === 'seller') { view = viewSeller(); tabs = sellerTabbar() }
+  else { view = viewBuyer(); tabs = buyerTabbar(); sunny = !S.brandId && (!ui.btab || ui.btab === 'marcas') }
+  app.innerHTML = `
+  <div class="stage">
+    <aside class="aside">
+      <div class="desc stack" style="gap:10px">
+        <div class="logo"><span class="logo-dot">Z</span>zigeme</div>
+        <span class="tag-proto" style="justify-self:start">Prototipo · datos simulados</span>
+        <h1>Así se ve ZIGEME en el celular</h1>
+        <p class="muted">Navegá la app como en un teléfono. Podés pasar de la vista del cliente a la del comercio con un toque.</p>
+        <ul>
+          <li>Cliente demo: DNI 30123456, clave demo1234.</li>
+          <li>Empresa demo: admin@lupegroup.com.ar, clave demo1234.</li>
+          <li>Probá la pestaña Tarjetas y agregá una a la wallet.</li>
+        </ul>
+      </div>
+      <div class="acts">
+        <button class="btn sm pri" data-act="demoSwitch" data-v="${sess?.type === 'buyer' ? 'seller' : 'buyer'}">${sess?.type === 'buyer' ? 'Ver como comercio' : 'Ver como cliente'}</button>
+        <button class="btn sm" data-act="assumptions">Supuestos</button>
+        ${sess ? '<button class="btn sm ghost" data-act="logout">Salir</button>' : ''}
+      </div>
+    </aside>
+    <div class="device">
+      <div class="screen" id="screen">
+        <div class="status ${sunny ? 'sunny' : ''}"><span>9:41</span><span>5G ▮▮▮</span></div>
+        <div class="view" id="view">${view}</div>
+        ${tabs}
+      </div>
+      <div id="layer"></div>
+    </div>
+  </div>`;
+}
+const HOST_THEME = document.documentElement.getAttribute('data-theme');
+function getTheme() { try { return localStorage.getItem('zigeme-theme') || 'auto' } catch (e) { return 'auto' } }
+function applyTheme(t) {
+  const el = document.documentElement;
+  if (t === 'auto') { HOST_THEME ? el.setAttribute('data-theme', HOST_THEME) : el.removeAttribute('data-theme') } else el.setAttribute('data-theme', t);
+}
+function themePicker() {
+  const t = getTheme();
+  return `<div class="card"><h3>Apariencia</h3><p class="small muted">Elegí cómo se ve la app en este dispositivo.</p>
+    <div class="tabs" role="radiogroup" aria-label="Apariencia">${[['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Oscuro']].map(([k, l]) => `<button role="radio" aria-checked="${t === k}" class="${t === k ? 'on' : ''}" data-act="setTheme" data-v="${k}">${l}</button>`).join('')}</div>
+    <p class="small muted">Automático sigue la configuración del celular.</p></div>`;
+}
+function toTop() { const v = document.getElementById('view'); if (v) v.scrollTop = 0; scrollTo(0, 0) }
+
+function buyerTabbar() {
+  const t = S.brandId ? 'marcas' : (ui.btab || 'marcas');
+  return `<nav class="tabbar" aria-label="Secciones">${[['marcas', 'Inicio', 'home'], ['tarjetas', 'Tarjetas', 'card'], ['tiendas', 'Tiendas', 'store'], ['cuenta', 'Cuenta', 'user']].map(([k, l, i]) => `<button class="${t === k ? 'on' : ''}" data-act="btab" data-v="${k}"><span class="pip"></span>${svg(i)}${l}</button>`).join('')}</nav>`;
+}
+function sellerTabbar() {
+  const v = S.view === 'niveles' ? 'reglas' : S.view;
+  return `<nav class="tabbar" aria-label="Secciones">${[['resumen', 'Inicio', 'chart'], ['reglas', 'Puntos', 'star'], ['canjes', 'Canjes', 'gift'], ['sorteos', 'Sorteos', 'ticket'], ['clientes', 'Clientes', 'users']].map(([k, l, i]) => `<button class="${v === k ? 'on' : ''}" data-act="nav" data-v="${k}"><span class="pip"></span>${svg(i)}${l}</button>`).join('')}</nav>`;
+}
+function appbar(title, back, right = '') {
+  return `<header class="appbar">${back ? `<button class="iconbtn" data-act="${back}" aria-label="Volver">‹</button>` : ''}<h2>${title}</h2>${right}</header>`;
+}
+
+/* ---------- Tarjetas (wallet) ---------- */
+function qrSvg(seed, color = '#22264b') {
+  let h = 0; for (const ch of seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const rnd = () => (h = (h * 1103515245 + 12345) >>> 0) / 4294967296;
+  const n = 21, cells = [];
+  const finder = (x, y) => [[x, y, 7], [x + 1, y + 1, 5], [x + 2, y + 2, 3]];
+  const inF = (x, y) => [[0, 0], [14, 0], [0, 14]].some(([fx, fy]) => x >= fx && x < fx + 7 && y >= fy && y < fy + 7);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (!inF(x, y) && rnd() > 0.52) cells.push(`<rect x="${x}" y="${y}" width="1" height="1"/>`);
+  const f = [[0, 0], [14, 0], [0, 14]].map(([x, y]) => `<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x + 1}" y="${y + 1}" width="5" height="5" fill="#fff"/><rect x="${x + 2}" y="${y + 2}" width="3" height="3"/>`).join('');
+  return `<svg viewBox="0 0 21 21" fill="${color}" shape-rendering="crispEdges">${cells.join('')}${f}</svg>`;
+}
+function cardData(b, key) {
+  if (key === 'zigeme') {
+    const brands = buyerBrands(b); const total = brands.reduce((a, s) => a + custFor(s, b).points, 0);
+    return { key, bg: 'var(--sun)', fg: '#22264b', logo: '<span class="logo-dot" style="background:#22264b;color:#ffcf3f">Z</span>', name: 'zigeme', lbl: 'Tarjeta de socio', big: nf(genOf(b)), unit: 'pts ZIGEME', ben: `Más ${nf(total)} pts en tus ${brands.length} marca${brands.length === 1 ? '' : 's'}.<br><span style="opacity:.75">Socio ${dni(b.dni)}</span>` };
+  }
+  const s = store(key), c = custFor(s, b) || { points: 0, lifetime: 0 }, t = tierOf(s, c.lifetime);
+  const avail = s.rewards.filter(r => r.active && r.cost <= c.points && r.stock !== 0).sort((a, z) => z.cost - a.cost)[0];
+  const next = s.rewards.filter(r => r.active && r.cost > c.points).sort((a, z) => a.cost - z.cost)[0];
+  return { key, bg: s.color, fg: '#fff', logo: `<span class="mono-av" style="background:rgb(255 255 255 / .2);width:36px;height:36px;border-radius:11px">${esc(s.name[0])}</span>`, name: esc(s.name), lbl: `Nivel ${esc(t.name)}${t.mult !== 1 ? ` · x${t.mult}` : ''}`, big: nf(c.points), unit: 'pts',
+    ben: avail ? `<span class="wlbl" style="display:block">Descuento disponible</span>${esc(avail.name)}` : next ? `<span class="wlbl" style="display:block">Próximo descuento</span>${esc(next.name)} · faltan ${nf(next.cost - c.points)} pts` : 'Sumá puntos con cada compra' };
+}
+function walletCard(b, key) {
+  const d = cardData(b, key);
+  return `<div class="wcard" style="background:${d.bg};color:${d.fg}">
+    <div class="wtop">${d.logo}<span class="wname">${d.name}</span><span class="wlbl">${d.lbl}</span></div>
+    <div style="position:relative;z-index:1"><div class="wbig">${d.big} <small>${d.unit}</small></div></div>
+    <div class="wfoot"><div class="wben">${d.ben}</div><div class="qr">${qrSvg(b.dni + key)}</div></div>
+  </div>`;
+}
+function walletBtns(b, key) {
+  const w = (b.wallet || {})[key];
+  if (w) return `<div class="wbtns"><button class="wbtn added" disabled>${svg('wallet')}Guardada en ${w === 'apple' ? 'Apple Wallet' : 'Google Wallet'}</button></div>`;
+  return `<div class="wbtns"><button class="wbtn" data-act="walletAdd" data-v="${key}|apple">${svg('wallet')}<span><small>Agregar a</small>Apple Wallet</span></button><button class="wbtn" data-act="walletAdd" data-v="${key}|google">${svg('wallet')}<span><small>Agregar a</small>Google Wallet</span></button></div>`;
+}
+function viewCards(b) {
+  const brands = buyerBrands(b);
+  return `${appbar('Tarjetas')}<main class="buyer wrap">
+    <p class="muted small">Tus tarjetas de descuento. Guardalas en la wallet del celular: el saldo se actualiza solo y la tienda escanea el código al pagar.</p>
+    <section class="stack" style="gap:10px">${walletCard(b, 'zigeme')}${walletBtns(b, 'zigeme')}</section>
+    ${brands.map(s => `<section class="stack" style="gap:10px">${walletCard(b, s.id)}${walletBtns(b, s.id)}</section>`).join('')}
+  </main>`;
+}
+
+/* ---------- Acceso ---------- */
+function viewAuth() {
+  const su = ui.signup;
+  let box;
+  if (su?.kind === 'tienda') box = viewSellerSignup();
+  else if (su?.kind === 'cliente') box = viewBuyerSignup();
+  else if (su?.kind === 'verify') box = viewVerify();
+  else box = `
+    <div class="tabs" role="tablist">
+      <button class="${ui.authTab === 'cliente' ? 'on' : ''}" data-act="authTab" data-v="cliente">Soy cliente</button>
+      <button class="${ui.authTab === 'tienda' ? 'on' : ''}" data-act="authTab" data-v="tienda">Soy comercio</button>
+    </div>
+    ${ui.authTab === 'tienda' ? `
+      <form class="stack" data-form="loginSeller">
+        <label class="f">Email de la empresa<input id="ls-email" name="email" type="email" required value="admin@lupegroup.com.ar"></label>
+        <label class="f">Clave<input id="ls-pass" name="pass" type="password" required value="demo1234"></label>
+        ${ui.err ? `<p class="err">${esc(ui.err)}</p>` : ''}
+        <button class="btn pri">Entrar al panel</button>
+      </form>
+      <p class="small muted">¿Tu marca todavía no usa ZIGEME? <button class="btn sm" data-act="startSignup" data-v="tienda">Crear cuenta de empresa</button></p>
+    ` : `
+      <form class="stack" data-form="loginBuyer">
+        <label class="f">DNI o email<input id="lb-id" name="id" required value="30123456"></label>
+        <label class="f">Clave<input id="lb-pass" name="pass" type="password" required value="demo1234"></label>
+        ${ui.err ? `<p class="err">${esc(ui.err)}</p>` : ''}
+        <button class="btn pri">Ver mis puntos</button>
+      </form>
+      <p class="small muted">¿Primera vez? <button class="btn sm" data-act="startSignup" data-v="cliente">Crear cuenta con DNI</button></p>
+    `}
+    <p class="small muted">Los datos de ejemplo ya están cargados. La clave de las cuentas demo es <span class="code">demo1234</span>.</p>`;
+  return `
+  <main class="auth wrap">
+    ${su ? appbar(su.kind === 'tienda' ? 'Alta de comercio' : su.kind === 'verify' ? 'Verificar email' : 'Crear cuenta', 'cancelSignup') : `<section class="auth-intro">
+      <div class="logo" style="color:#22264b"><span class="logo-dot" style="background:#22264b;color:#ffcf3f">Z</span>zigeme</div>
+      <h1>Cada compra suma puntos en tus marcas favoritas.</h1>
+      <p class="muted">Para clientes y comercios de Tienda Nube y Shopify.</p>
+    </section>`}
+    <section class="${su ? 'stack' : 'card'}">${box}</section>
+  </main>`;
+}
+
+function viewSellerSignup() {
+  const su = ui.signup;
+  const steps = ['Tu empresa', 'Plataforma', 'Autorizar'];
+  const stepper = `<div class="steps">${steps.map((s, i) => `<span class="${su.step === i ? 'on' : ''}">${i + 1}. ${s}</span>`).join('<span>›</span>')}</div>`;
+  const addMode = !!su.addMode;
+  if (su.step === 0) return `${stepper}
+    <h2>Creá la cuenta de tu empresa</h2>
+    <form class="stack" data-form="sellerStep0">
+      <label class="f">Nombre de la empresa<input id="ss-co" name="company" required placeholder="Ej: Lupe Group SRL" value="${esc(su.company || '')}"></label>
+      <label class="f">Email<input id="ss-email" name="email" type="email" required placeholder="admin@tuempresa.com.ar" value="${esc(su.email || '')}"></label>
+      <label class="f">Clave <span class="h">Mínimo 8 caracteres</span><input id="ss-pass" name="pass" type="password" minlength="8" required></label>
+      ${ui.err ? `<p class="err">${esc(ui.err)}</p>` : ''}
+      <div class="row"><button type="button" class="btn ghost" data-act="cancelSignup">Volver</button><button class="btn pri">Siguiente</button></div>
+    </form>`;
+  if (su.step === 1) return `${stepper}
+    <h2>${addMode ? 'Agregá otra tienda' : 'Vinculá tu primera tienda'}</h2>
+    <p class="muted small">Elegí la plataforma donde vendés. Después podés sumar más tiendas a la misma cuenta.</p>
+    <div class="plat">
+      ${Object.entries(PLAT).map(([k, p]) => `<button type="button" class="${su.platform === k ? 'on' : ''}" data-act="pickPlat" data-v="${k}"><b>${p.name}</b><span class="small muted">tutienda${p.suffix}</span></button>`).join('')}
+    </div>
+    <form class="stack" data-form="sellerStep1">
+      <label class="f">Dirección de tu tienda<input id="ss-domain" name="domain" required placeholder="mitienda${PLAT[su.platform].suffix}" value="${esc(su.domain || '')}"></label>
+      <label class="f">Nombre que ven tus clientes<input id="ss-name" name="name" required placeholder="Ej: Lupe Deco" value="${esc(su.name || '')}"></label>
+      <label class="f">Rubro <span class="h">Así te encuentran en Tiendas adheridas</span><select id="ss-cat" name="category">${CATS.map(c => `<option ${su.category === c ? 'selected' : ''}>${c}</option>`).join('')}</select></label>
+      <div class="row"><button type="button" class="btn ghost" data-act="${addMode ? 'cancelSignup' : 'signupBack'}">${addMode ? 'Cancelar' : 'Atrás'}</button><button class="btn pri">Conectar con ${PLAT[su.platform].name}</button></div>
+    </form>`;
+  return `${stepper}
+    <div class="oauth">
+      <span class="eyebrow">Pantalla simulada · en la versión real la muestra ${PLAT[su.platform].name}</span>
+      <h3>${esc(su.domain)} va a instalar ZIGEME</h3>
+      <p class="small">ZIGEME pide permiso para:</p>
+      <ul class="small">
+        <li>Leer órdenes pagadas, para sumar puntos.</li>
+        <li>Leer clientes (nombre, email, DNI si la tienda lo pide).</li>
+        <li>Crear cupones de descuento, para los canjes.</li>
+        <li>Mostrar el widget de puntos en tu tienda.</li>
+      </ul>
+      <div class="row"><button type="button" class="btn ghost" data-act="signupBack">Cancelar</button><button class="btn pri" data-act="authorize">Autorizar e instalar</button></div>
+    </div>`;
+}
+
+function viewBuyerSignup() {
+  return `
+    <h2>Creá tu cuenta</h2>
+    <p class="muted small">Con tu DNI y tu email juntamos los puntos que sumás en cada tienda adherida.</p>
+    <form class="stack" data-form="buyerSignup">
+      <label class="f">DNI <span class="h">Obligatorio · 7 u 8 números, sin puntos</span><input id="bs-dni" name="dni" inputmode="numeric" required placeholder="Ej: 35123456"></label>
+      <label class="f">Nombre y apellido<input id="bs-name" name="name" required></label>
+      <label class="f">Fecha de nacimiento <span class="h">Obligatoria · las marcas te regalan puntos en tu cumpleaños</span><input id="bs-birth" name="birth" type="date" max="${TODAY}" required></label>
+      <label class="f">Email <span class="h">Usá el mismo con el que comprás</span><input id="bs-email" name="email" type="email" required placeholder="Probá con mgomez@hotmail.com"></label>
+      <label class="f">Clave <span class="h">Mínimo 8 caracteres</span><input id="bs-pass" name="pass" type="password" minlength="8" required></label>
+      <label class="small" style="display:flex;gap:8px;align-items:start"><input id="bs-ok" name="consent" type="checkbox" required style="width:auto;margin-top:3px"><span>Acepto que ZIGEME guarde mi DNI, email y fecha de nacimiento para asociar mis compras en las tiendas adheridas, según la Ley 25.326 de Protección de Datos Personales.</span></label>
+      ${ui.err ? `<p class="err">${esc(ui.err)}</p>` : ''}
+      <div class="row"><button type="button" class="btn ghost" data-act="cancelSignup">Volver</button><button class="btn pri">Crear cuenta</button></div>
+    </form>
+    <p class="note small"><b>Probalo:</b> registrate con el email <span class="code">mgomez@hotmail.com</span>. Ese cliente ya compró en Lupe Deco y Lupe Kids, así que vas a ver sus puntos apenas entres.</p>`;
+}
+
+function viewVerify() {
+  const p = ui.signup.pending;
+  return `<h2>Verificá tu email</h2>
+    <p class="muted small">Te mandamos un código de 6 números a <b>${esc(p.email)}</b>. Cuando lo confirmes, se acreditan los puntos que tenías pendientes en las tiendas adheridas.</p>
+    <p class="note small"><b>Simulado:</b> el código es <span class="code">${ui.signup.code}</span></p>
+    <form class="stack" data-form="verify">
+      <label class="f">Código<input id="vf-code" name="code" inputmode="numeric" maxlength="6" required></label>
+      ${ui.err ? `<p class="err">${esc(ui.err)}</p>` : ''}
+      <div class="row"><button type="button" class="btn ghost" data-act="cancelSignup">Cancelar</button><button class="btn pri">Verificar y entrar</button></div>
+    </form>`;
+}
+
+/* ---------- Panel de tienda ---------- */
+const SNAV = [['resumen', 'Resumen'], ['reglas', 'Reglas de puntos'], ['canjes', 'Catálogo de canjes'], ['niveles', 'Niveles'], ['sorteos', 'Sorteos'], ['clientes', 'Clientes'], ['tienda', 'Vinculación']];
+
+function viewSeller() {
+  const co = company(), st = curStore();
+  if (ui.signup?.addMode) return `${appbar('Agregar tienda', 'cancelSignup')}<main class="auth wrap"><p class="muted small">Cada tienda tiene su propio programa: reglas, canjes, niveles y sorteos.</p><section class="stack">${viewSellerSignup()}</section></main>`;
+  const v = { resumen: sResumen, reglas: sReglas, canjes: sCanjes, niveles: sNiveles, sorteos: sSorteos, clientes: sClientes, tienda: sTienda }[S.view] || sResumen;
+  const top = `<header class="appbar"><span class="logo-dot">Z</span><select id="store-switch" data-change="switchStore" aria-label="Tienda" style="flex:1;font-weight:700">${co.storeIds.map(id => { const s = store(id); return `<option value="${id}" ${id === st.id ? 'selected' : ''}>${esc(s.name)} · ${PLAT[s.platform].name}</option>` }).join('')}</select><button class="avatar" data-act="nav" data-v="tienda" aria-label="Tienda y vinculación">${svg('store').replace('<svg', '<svg style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8"')}</button></header>`;
+  const body = S.view === 'reglas' || S.view === 'niveles' ? sReglas(st) + sNiveles(st) : v(st, co);
+  return `${top}
+  <div class="shell wrap">
+    <main class="main">${body}</main>
+  </div>`;
+}
+
+function sHead(title, sub, st) { return `<div class="head"><div class="stack" style="gap:4px"><h1>${title}</h1>${sub ? `<p class="muted small">${sub}</p>` : ''}</div></div>` }
+
+function sResumen(st, co) {
+  const circ = st.customers.reduce((a, c) => a + c.points, 0);
+  const canjes = st.activity.filter(a => a.t === 'canje').length;
+  const spent = st.customers.reduce((a, c) => a + c.spent, 0);
+  const all = co.storeIds.map(store);
+  return `${sHead('Resumen', 'Cómo viene el programa de puntos de esta tienda.', st)}
+  <div class="kpis">
+    <div class="kpi"><span>Clientes con puntos</span><b>${nf(st.customers.length)}</b></div>
+    <div class="kpi"><span>Puntos en circulación</span><b>${nf(circ)}</b></div>
+    <div class="kpi"><span>Canjes realizados</span><b>${nf(canjes)}</b></div>
+    <div class="kpi"><span>Ventas de clientes del programa</span><b>${ars(spent)}</b></div>
+  </div>
+  ${co.storeIds.length > 1 ? `<div class="card"><h3>Todas tus tiendas</h3><div class="tbl-wrap"><table><thead><tr><th>Tienda</th><th>Plataforma</th><th class="num">Clientes</th><th class="num">Puntos en circulación</th><th class="num">Ventas</th></tr></thead><tbody>
+    ${all.map(s => `<tr><td><button class="btn sm ghost" data-act="goStore" data-v="${s.id}">${esc(s.name)}</button></td><td>${platChip(s.platform)}</td><td class="num">${nf(s.customers.length)}</td><td class="num">${nf(s.customers.reduce((a, c) => a + c.points, 0))}</td><td class="num">${ars(s.customers.reduce((a, c) => a + c.spent, 0))}</td></tr>`).join('')}
+  </tbody></table></div></div>` : ''}
+  ${salesCard(st)}
+  ${bdayCard(st)}
+  <div class="card">
+    <h3>Registrar una compra</h3>
+    <p class="small muted">Las órdenes online llegan solas desde la tienda y suman puntos de la tienda y puntos ZIGEME. Una compra cargada a mano (por ejemplo, en el local) suma solo puntos de la tienda.</p>
+    <form class="row" data-form="simPurchase">
+      <label class="f">Origen<select id="sp-origin" name="origin"><option value="online">Venta de ${PLAT[st.platform].name} (simulada)</option><option value="manual">Carga manual · solo tienda</option></select></label>
+      <label class="f">Cliente<select id="sp-cust" name="email">${st.customers.map(c => `<option value="${esc(c.email)}">${esc(c.name)} · ${esc(c.email)}</option>`).join('')}<option value="__new">Cliente nuevo al azar</option></select></label>
+      <label class="f">Monto de la orden<input id="sp-amount" name="amount" type="number" min="100" step="100" value="25000" required></label>
+      <button class="btn pri">Registrar compra</button>
+    </form>
+  </div>
+  <div class="stack" style="gap:10px"><h3>Actividad reciente</h3>${activityTable(st.activity.slice(0, 10), true)}</div>`;
+}
+
+function salesCard(st) {
+  const rows = st.activity.filter(a => a.t === 'compra').slice(0, 6);
+  const amt = d => (d.match(/\$ [\d.]+/) || [''])[0];
+  return `<div class="card">
+    <div class="head"><h3>Últimas ventas</h3>${st.connected ? `<span class="chip ok">● Sincronizado con ${PLAT[st.platform].name}</span>` : '<span class="chip warn">Desconectada</span>'}</div>
+    <p class="small muted">Las ventas online entran solas por la integración con ${PLAT[st.platform].name} y suman puntos de ${esc(st.name)} y puntos ZIGEME. Las cargas manuales suman solo puntos de la tienda.</p>
+    <div class="list">${rows.map(a => { const g = a.gen ?? Math.floor((+amt(a.detail).replace(/\D/g, '') || 0) / GEN_RATE);
+      return `<div class="item" style="grid-template-columns:auto minmax(0,1fr)">
+      <span class="ico" style="${a.manual ? '' : 'background:var(--sun);color:#22264b'}">${a.manual ? 'MAN' : st.platform === 'shopify' ? 'SH' : 'TN'}</span>
+      <div style="display:grid;gap:2px;min-width:0">
+        <div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(a.name)}</b><b>${amt(a.detail)}</b></div>
+        <span class="small muted">${a.manual ? 'Carga manual' : `${PLAT[st.platform].name} · ${esc(a.detail.split(' · ')[0])}`} · ${fdate(a.date).slice(0, 5)}</span>
+        <span class="small"><span class="plus">+${nf(a.pts)} tienda</span> · ${a.manual ? '<span class="muted">sin puntos ZIGEME</span>' : `<span class="plus">+${nf(g)} ZIGEME</span>`}</span>
+      </div>
+    </div>` }).join('') || '<p class="small muted" style="padding:14px">Todavía no entraron ventas.</p>'}</div>
+  </div>`;
+}
+
+function bdayCard(st) {
+  const list = st.customers.filter(c => isBdayMonth(birthOf(c))).sort((a, b) => birthOf(a).slice(8) - birthOf(b).slice(8));
+  const today = list.filter(c => isBdayToday(birthOf(c)) && c.bday !== TODAY.slice(0, 4));
+  return `<div class="card">
+    <div class="head"><h3>Cumpleaños de ${MESES[+TODAY.slice(5, 7) - 1]}</h3><span class="chip">Regalo: ${st.rules.puntosCumple ? nf(st.rules.puntosCumple) + ' pts' : 'desactivado'}</span></div>
+    ${list.length ? `<div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Cumple</th><th class="num">Edad</th><th>Regalo</th></tr></thead><tbody>
+      ${list.map(c => { const b = birthOf(c); return `<tr><td>${esc(c.name)}</td><td>${fbday(b)}${isBdayToday(b) ? ' <span class="chip ok">Hoy</span>' : ''}</td><td class="num">${ageOf(b) + (b.slice(5) > TODAY.slice(5) ? 1 : 0)}</td><td>${c.bday === TODAY.slice(0, 4) ? '<span class="chip ok">Acreditado</span>' : b.slice(5) > TODAY.slice(5) ? '<span class="chip">Programado</span>' : '<span class="chip warn">Pendiente</span>'}</td></tr>` }).join('')}
+    </tbody></table></div>` : '<p class="small muted">Ningún cliente con cuenta cumple años este mes.</p>'}
+    <p class="small muted">En la versión real los puntos se acreditan solos cada mañana. Acá lo simulás con el botón.</p>
+    <div class="acts" style="justify-content:start"><button class="btn sm pri" data-act="creditBdays" ${today.length && st.rules.puntosCumple ? '' : 'disabled'}>Acreditar cumpleaños de hoy (${today.length})</button></div>
+  </div>`;
+}
+
+function activityTable(rows, showName) {
+  if (!rows.length) return `<p class="muted small">Todavía no hay movimientos.</p>`;
+  const lbl = { compra: 'Compra', canje: 'Canje', sorteo: 'Sorteo', ganador: 'Ganador', cumple: 'Cumpleaños' };
+  return `<div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Tipo</th>${showName ? '<th>Cliente</th>' : ''}<th>Detalle</th><th class="num">Puntos</th></tr></thead><tbody>
+  ${rows.map(a => `<tr><td class="mono">${fdate(a.date)}</td><td><span class="chip ${a.t === 'compra' && !a.manual ? 'tn' : ''}">${a.t === 'compra' ? (a.manual ? 'Compra manual' : 'Compra online') : lbl[a.t]}</span></td>${showName ? `<td>${esc(a.name)}</td>` : ''}<td>${esc(a.detail)}${a.manual ? ' <span class="chip">Solo tienda</span>' : a.gen ? ` <span class="chip tn">+${nf(a.gen)} ZIGEME</span>` : ''}</td><td class="num ${a.pts > 0 ? 'plus' : a.pts < 0 ? 'minus' : ''}">${a.pts > 0 ? '+' : ''}${a.pts ? nf(a.pts) : '–'}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+function sReglas(st) {
+  const r = st.rules, ex = 25000;
+  return `${sHead('Reglas de puntos', 'Cuántos puntos da cada compra y cuándo vencen.', st)}
+  <form class="card" data-form="rules">
+    <div class="row">
+      <label class="f">Pesos por cada punto <span class="h">Con $ 100, una compra de $ 25.000 da 250 puntos</span><input id="ru-ppp" name="pesosPorPunto" type="number" min="1" value="${r.pesosPorPunto}" required></label>
+      <label class="f">Bono de bienvenida <span class="h">Puntos extra en la primera compra</span><input id="ru-bono" name="bonoBienvenida" type="number" min="0" value="${r.bonoBienvenida}" required></label>
+      <label class="f">Vencimiento <span class="h">Meses sin comprar hasta que vencen</span><input id="ru-venc" name="vencimientoMeses" type="number" min="1" value="${r.vencimientoMeses}" required></label>
+      <label class="f">Regalo de cumpleaños <span class="h">Puntos el día del cumple · 0 = desactivado</span><input id="ru-cumple" name="puntosCumple" type="number" min="0" value="${r.puntosCumple ?? 0}" required></label>
+    </div>
+    <div class="note">Con estas reglas, ${r.puntosCumple ? `cada cliente con cuenta recibe <b>${nf(r.puntosCumple)}</b> pts el día de su cumpleaños, y ` : ''}una compra de <b>${ars(ex)}</b> da ${st.tiers.map(t => `<b>${nf(Math.floor(ex / r.pesosPorPunto * t.mult))}</b> pts a ${esc(t.name)}`).join(', ')}.</div>
+    <div class="row"><button class="btn pri">Guardar reglas</button></div>
+  </form>`;
+}
+
+function sCanjes(st) {
+  return `${sHead('Catálogo de canjes', 'Lo que tus clientes pueden pedir a cambio de puntos. Cada canje genera un cupón en tu tienda.', st)}
+  <div class="list">${st.rewards.map(r => `
+    <div class="item">
+      <span class="ico">${RTYPE[r.type][0]}</span>
+      <div><b>${esc(r.name)}</b><div class="small muted">${RTYPE[r.type][1]} · <span class="pts">${nf(r.cost)} pts</span>${r.stock != null ? ` · quedan ${r.stock}` : ''}${r.active ? '' : ' · <span class="chip warn">Pausado</span>'}</div></div>
+      <div class="acts"><button class="btn sm" data-act="toggleReward" data-v="${r.id}">${r.active ? 'Pausar' : 'Activar'}</button><button class="btn sm danger" data-act="delReward" data-v="${r.id}">Borrar</button></div>
+    </div>`).join('') || '<p class="muted small" style="padding:14px">No hay canjes cargados.</p>'}
+  </div>
+  <form class="card" data-form="addReward">
+    <h3>Nuevo canje</h3>
+    <div class="row">
+      <label class="f">Tipo<select id="ar-type" name="type"><option value="cupon">Cupón de descuento</option><option value="envio">Envío gratis</option><option value="producto">Producto de regalo</option></select></label>
+      <label class="f">Nombre<input id="ar-name" name="name" required placeholder="Ej: 20% off en almohadones"></label>
+      <label class="f">Costo en puntos<input id="ar-cost" name="cost" type="number" min="1" required value="1000"></label>
+      <label class="f">Stock <span class="h">Vacío = sin límite</span><input id="ar-stock" name="stock" type="number" min="0"></label>
+    </div>
+    <div class="row"><button class="btn pri">Agregar canje</button></div>
+  </form>`;
+}
+
+function sNiveles(st) {
+  const ts = [...st.tiers].sort((a, b) => a.min - b.min);
+  const count = t => st.customers.filter(c => tierOf(st, c.lifetime).id === t.id).length;
+  return `${sHead('Niveles', 'Los niveles se ganan con los puntos acumulados en total (no bajan al canjear). Cada nivel multiplica los puntos de las compras.', st)}
+  <form class="list" data-form="tiers">${ts.map((t, i) => `
+    <div class="item">
+      <span class="ico">${i + 1}</span>
+      <div class="row">
+        <label class="f">Nombre<input id="ti-n-${t.id}" name="name-${t.id}" value="${esc(t.name)}" required></label>
+        <label class="f">Desde (pts acumulados)<input id="ti-m-${t.id}" name="min-${t.id}" type="number" min="0" value="${t.min}" ${i === 0 ? 'readonly' : ''} required></label>
+        <label class="f">Multiplicador<input id="ti-x-${t.id}" name="mult-${t.id}" type="number" min="1" step="0.05" value="${t.mult}" required></label>
+      </div>
+      <div class="acts"><span class="chip">${count(t)} clientes</span>${i > 0 ? `<button type="button" class="btn sm danger" data-act="delTier" data-v="${t.id}">Borrar</button>` : ''}</div>
+    </div>`).join('')}
+    <div class="item" style="grid-template-columns:1fr"><div class="acts" style="justify-content:start"><button class="btn pri">Guardar niveles</button><button type="button" class="btn" data-act="addTier">+ Agregar nivel</button></div></div>
+  </form>`;
+}
+
+function sSorteos(st) {
+  return `${sHead('Sorteos', 'Sorteos para clientes que superan cierta cantidad de puntos en tu tienda.', st)}
+  <div class="grid">${st.raffles.map(f => {
+    const chances = f.entries.reduce((a, e) => a + e.n, 0);
+    return `<div class="card">
+      <div class="head"><h3>${esc(f.name)}</h3>${f.winner ? '<span class="chip ok">Sorteado</span>' : `<span class="chip">Cierra ${fdate(f.ends)}</span>`}</div>
+      <p class="small">${esc(f.prize)}</p>
+      <p class="small muted">Pueden participar quienes tengan <span class="pts">${nf(f.minPoints)} pts</span> o más. Cada chance cuesta ${f.cost ? `<span class="pts">${nf(f.cost)} pts</span>` : 'nada'}.</p>
+      <p class="small"><b>${f.entries.length}</b> participantes · <b>${chances}</b> chances</p>
+      ${f.winner ? `<p class="note">Ganó <b>${esc(f.winner.name)}</b> (${esc(f.winner.email)})</p>` : `<div class="acts" style="justify-content:start"><button class="btn sm pri" data-act="draw" data-v="${f.id}" ${chances ? '' : 'disabled'}>Sortear ahora</button></div>`}
+    </div>` }).join('') || '<p class="muted small">No hay sorteos.</p>'}
+  </div>
+  <form class="card" data-form="addRaffle">
+    <h3>Nuevo sorteo</h3>
+    <div class="row">
+      <label class="f">Nombre<input id="af-name" name="name" required placeholder="Ej: Sorteo Día de la Madre"></label>
+      <label class="f">Premio<input id="af-prize" name="prize" required placeholder="Ej: Voucher de $ 50.000"></label>
+    </div>
+    <div class="row">
+      <label class="f">Puntos mínimos para participar<input id="af-min" name="minPoints" type="number" min="0" value="1000" required></label>
+      <label class="f">Costo por chance <span class="h">0 = gratis</span><input id="af-cost" name="cost" type="number" min="0" value="100" required></label>
+      <label class="f">Cierra el<input id="af-ends" name="ends" type="date" value="2026-12-31" required></label>
+    </div>
+    <div class="row"><button class="btn pri">Crear sorteo</button></div>
+  </form>`;
+}
+
+function sClientes(st) {
+  const linked = c => S.buyers.some(b => norm(b.email) === norm(c.email) || (c.dni && b.dni === c.dni));
+  const seg = ui.seg || 'todos';
+  const rows = st.customers.filter(c => inSeg(c, seg)).sort((a, b) => b.lifetime - a.lifetime);
+  const total = st.customers.length || 1;
+  return `${sHead('Clientes', 'Los clientes aparecen solos con su primera compra. Los que todavía no tienen cuenta en ZIGEME quedan con puntos pendientes: se acreditan cuando se registran y verifican su email.', st)}
+  <div class="card">
+    <h3>Segmentar</h3>
+    <div class="acts" style="justify-content:start">${SEGS.map(([k, l]) => { const n = st.customers.filter(c => inSeg(c, k)).length; return `<button class="btn sm ${seg === k ? 'pri' : ''}" data-act="seg" data-v="${k}">${l} · ${n}</button>` }).join('')}</div>
+    <div class="bar" style="display:flex;height:10px" aria-label="Distribución por edad">${SEGS.slice(1, 6).map(([k], i) => { const n = st.customers.filter(c => inSeg(c, k)).length; return n ? `<i title="${k}: ${n}" style="width:${n / total * 100}%;border-radius:0;opacity:${k === 'sin' ? 0.25 : 1 - i * 0.15}"></i>` : '' }).join('')}</div>
+    <p class="small muted">La edad sale de la fecha de nacimiento de la cuenta ZIGEME. Los clientes sin cuenta quedan “sin dato” hasta que se registran.</p>
+  </div>
+  <div class="tbl-wrap"><table><thead><tr><th>Cliente</th><th>Email</th><th>DNI</th><th class="num">Edad</th><th>Cumple</th><th>Cuenta ZIGEME</th><th>Nivel</th><th class="num">Saldo</th><th class="num">Acumulados</th><th class="num">Compras</th><th>Última</th></tr></thead><tbody>
+  ${rows.map(c => `<tr><td>${esc(c.name)}</td><td>${esc(c.email)}</td><td class="mono">${c.dni ? dni(c.dni) : '<span class="muted">–</span>'}</td><td class="num">${ageOf(birthOf(c)) ?? '–'}</td><td>${birthOf(c) ? fbday(birthOf(c)) : '<span class="muted">–</span>'}</td><td>${linked(c) ? '<span class="chip ok">Sí</span>' : '<span class="chip warn">Puntos pendientes</span>'}</td><td>${esc(tierOf(st, c.lifetime).name)}</td><td class="num">${nf(c.points)}</td><td class="num">${nf(c.lifetime)}</td><td class="num">${c.orders}</td><td class="mono">${fdate(c.last)}</td></tr>`).join('') || '<tr><td colspan="11" class="muted">No hay clientes en este segmento.</td></tr>'}
+  </tbody></table></div>`;
+}
+
+function sTienda(st, co) {
+  return `${sHead('Tu tienda', 'Cómo está conectada esta tienda con ZIGEME.', st)}
+  <div class="card"><h3>${esc(co.name)}</h3><p class="small muted">Tu cuenta de empresa administra ${co.storeIds.length} tienda${co.storeIds.length > 1 ? 's' : ''}.</p><button class="btn sm pri" style="justify-self:start" data-act="addStore">+ Agregar tienda</button></div>
+  ${themePicker()}
+  <div class="card">
+    <div class="head"><h3>${esc(st.name)}</h3>${st.connected ? '<span class="chip ok">Conectada</span>' : '<span class="chip warn">Desconectada</span>'}</div>
+    <div class="tbl-wrap"><table><tbody>
+      <tr><th>Plataforma</th><td>${platChip(st.platform)}</td></tr>
+      <tr><th>Dirección</th><td class="mono">${esc(st.domain)}</td></tr>
+      <tr><th>Conectada desde</th><td class="mono">${fdate(st.connectedAt)}</td></tr>
+      <tr><th>Empresa</th><td>${esc(co.name)}</td></tr>
+      <tr><th>Permisos</th><td>Órdenes (lectura), clientes (lectura), cupones (escritura), widget en la tienda</td></tr>
+    </tbody></table></div>
+    <div class="acts" style="justify-content:start">${st.connected ? `<button class="btn sm danger" data-act="disconnect">Desconectar tienda</button>` : `<button class="btn sm pri" data-act="reconnect">Volver a conectar</button>`}</div>
+  </div>
+  <div class="card">
+    <h3>Cómo funciona la vinculación real</h3>
+    <ol class="small" style="margin:0;padding-left:20px;display:grid;gap:6px">
+      <li>La marca instala ZIGEME desde la tienda de apps de ${PLAT[st.platform].name} (o desde este panel con “Agregar tienda”).</li>
+      <li>La plataforma muestra la pantalla de permisos y, al aceptar, le da a ZIGEME un acceso para esa tienda.</li>
+      <li>ZIGEME guarda ese acceso asociado a la cuenta de empresa. Una empresa puede tener varias tiendas.</li>
+      <li>ZIGEME se suscribe a las órdenes pagadas y suma puntos en cada una. Los canjes se convierten en cupones creados en la tienda.</li>
+    </ol>
+  </div>`;
+}
+
+/* ---------- Cliente ---------- */
+function buyerBrands(b) { return S.stores.filter(s => custFor(s, b)) }
+
+function buyerTabs() {
+  const t = ui.btab || 'marcas';
+  return `<div class="tabs" role="tablist" style="max-width:520px">${[['marcas', 'Mis marcas'], ['tiendas', 'Tiendas adheridas'], ['cuenta', 'Mi cuenta']].map(([k, l]) => `<button class="${t === k ? 'on' : ''}" data-act="btab" data-v="${k}">${l}</button>`).join('')}</div>`;
+}
+
+function viewDirectory(b) {
+  const cat = ui.dcat || 'Todas', q = norm(ui.dq || '');
+  const list = S.stores.filter(s => s.connected && (cat === 'Todas' || s.category === cat) && (!q || norm(s.name + ' ' + s.category + ' ' + s.blurb).includes(q)));
+  const used = CATS.filter(c => S.stores.some(s => s.connected && s.category === c));
+  return `${appbar('Tiendas adheridas')}<main class="buyer wrap">
+    <div class="stack" style="gap:4px"><span class="eyebrow">${S.stores.filter(s => s.connected).length} marcas en la red</span><p class="muted">Comprá en cualquiera de estas tiendas con tu email y sumás puntos en esa marca.</p></div>
+    <div class="stack" style="gap:10px">
+      <input id="dir-q" type="search" placeholder="Buscar por marca o rubro" value="${esc(ui.dq || '')}" data-input="dq" aria-label="Buscar tiendas">
+      <div class="acts" style="justify-content:start">${['Todas', ...used].map(c => `<button class="btn sm ${cat === c ? 'pri' : ''}" data-act="dcat" data-v="${c}">${c}</button>`).join('')}</div>
+    </div>
+    <div class="grid">${list.map(s => { const c = custFor(s, b); const raff = s.raffles.filter(f => !f.winner).length;
+      return `<div class="card">
+        <div class="brand-top"><span class="mono-av" style="background:${s.color}">${esc(s.name[0])}</span><div><h3>${esc(s.name)}</h3><span class="small muted">${esc(s.category)}</span></div></div>
+        ${s.blurb ? `<p class="small">${esc(s.blurb)}</p>` : ''}
+        <div class="acts" style="justify-content:start"><span class="chip">1 pt cada ${ars(s.rules.pesosPorPunto)}</span>${s.rules.bonoBienvenida ? `<span class="chip">+${nf(s.rules.bonoBienvenida)} de bienvenida</span>` : ''}${s.rules.puntosCumple ? `<span class="chip">+${nf(s.rules.puntosCumple)} en tu cumple</span>` : ''}<span class="chip">${s.rewards.filter(r => r.active).length} canjes</span>${raff ? `<span class="chip sh">${raff} sorteo${raff > 1 ? 's' : ''}</span>` : ''}</div>
+        <p class="small muted mono">${esc(s.domain)}</p>
+        <div class="cost reward">${c ? `<span class="pts">${nf(c.points)} pts</span>` : '<span class="small muted">Todavía no sumás acá</span>'}<button class="btn sm ${c ? '' : 'pri'}" data-act="openBrand" data-v="${s.id}">${c ? 'Ver mis puntos' : 'Ver beneficios'}</button></div>
+      </div>` }).join('') || '<p class="muted">No encontramos tiendas con ese filtro.</p>'}
+    </div>
+    <p class="small muted">Por ahora los puntos son de cada marca. Los puntos generales de ZIGEME, que se juntan entre todas las tiendas, llegan en una segunda etapa.</p>
+  </main>`;
+}
+
+function viewBuyer() {
+  const b = buyer();
+  if (S.brandId) return viewBrand(b, store(S.brandId));
+  if (ui.btab === 'tiendas') return viewDirectory(b);
+  if (ui.btab === 'tarjetas') return viewCards(b);
+  const brands = buyerBrands(b);
+  if (ui.btab === 'cuenta') return `${appbar('Mi cuenta')}<main class="buyer wrap"><div class="card"><div class="tbl-wrap"><table><tbody>
+      <tr><th>Nombre</th><td>${esc(b.name)}</td></tr><tr><th>DNI</th><td class="mono">${dni(b.dni)}</td></tr><tr><th>Email</th><td>${esc(b.email)}</td></tr><tr><th>Cumpleaños</th><td>${b.birth ? fbday(b.birth) : '–'}</td></tr><tr><th>Marcas donde sumás</th><td>${brands.length}</td></tr>
+    </tbody></table></div></div>${themePicker()}</main>`;
+  const total = brands.reduce((a, s) => a + custFor(s, b).points, 0);
+  const raffles = brands.flatMap(s => s.raffles.filter(f => !f.winner).map(f => ({ s, f, ok: custFor(s, b).points >= f.minPoints })));
+  const bdays = b.birth ? brands.filter(s => s.rules.puntosCumple) : [];
+  return `<main class="buyer wrap">
+    <section class="sunhero">
+      <div class="row"><span class="logo" style="color:#22264b">zigeme</span><span class="top-sp"></span><button class="avatar" data-act="btab" data-v="cuenta">${esc(b.name.split(' ').map(x => x[0]).join('').slice(0, 2))}</button></div>
+      <p style="font-weight:500">Hola ${esc(b.name.split(' ')[0])}, tus puntos</p>
+      <div class="bal">${nf(total)} <small>pts en ${brands.length} marca${brands.length === 1 ? '' : 's'}</small></div>
+      <p class="small" style="font-weight:500;margin-top:-6px">+ ${nf(genOf(b))} pts ZIGEME de compras online</p>
+      <div class="quick"><button class="main" data-act="btab" data-v="tarjetas">Mis tarjetas</button><button data-act="btab" data-v="tiendas">Tiendas</button></div>
+    </section>
+    <div class="home-cols">
+      <section class="home">
+        <div class="sec">Tus marcas</div>
+        ${brands.map(s => { const c = custFor(s, b), t = tierOf(s, c.lifetime), nt = nextTier(s, c.lifetime);
+          return `<button class="li" data-act="openBrand" data-v="${s.id}"><span class="mono-av" style="background:${s.color}">${esc(s.name[0])}</span><div><b>${esc(s.name)}</b><span class="s">${esc(t.name)}${nt ? ` · ${nf(nt.min - c.lifetime)} para ${esc(nt.name)}` : ' · nivel máximo'}</span></div><strong>${nf(c.points)}</strong></button>` }).join('') || '<p class="muted small">Todavía no sumaste en ninguna marca.</p>'}
+        <button class="li" data-act="btab" data-v="tiendas" style="border:0"><span class="mono-av" style="background:var(--sunk);color:var(--ink)">+</span><div><b>Sumá en más marcas</b><span class="s">Comprá con ${esc(b.email)} en cualquier tienda adherida</span></div><strong></strong></button>
+      </section>
+      <section class="home">
+        ${raffles.length ? `<div class="sec">Sorteos</div>${raffles.map(({ s, f, ok }) => `<button class="promo li" style="display:grid;grid-template-columns:1fr;border:0" data-act="openBrand" data-v="${s.id}"><span class="k">Sorteo · cierra el ${fdate(f.ends).slice(0, 5)}</span><span style="font-weight:500">${esc(f.prize)}</span><span class="s">${esc(s.name)} · ${ok ? 'ya podés participar' : `desde ${nf(f.minPoints)} pts`}</span></button>`).join('')}` : ''}
+        ${bdays.length ? `<div class="sec" style="margin-top:12px">Se viene</div>${bdays.map(s => `<div class="li" style="border:0"><span class="mono-av" style="background:var(--sun);color:#22264b;font-size:.8rem">${b.birth.slice(8)}/${b.birth.slice(5, 7)}</span><div><b>Tu cumpleaños</b><span class="s">${esc(s.name)} te regala ${nf(s.rules.puntosCumple)} pts</span></div><strong style="color:var(--pop)">+${nf(s.rules.puntosCumple)}</strong></div>`).join('')}` : ''}
+      </section>
+    </div>
+  </main>`;
+}
+
+function viewBrand(b, s) {
+  const c = custFor(s, b) || { points: 0, lifetime: 0, email: b.email, name: b.name, isNew: true }, t = tierOf(s, c.lifetime), nt = nextTier(s, c.lifetime);
+  const pct = nt ? Math.min(100, Math.round((c.lifetime - t.min) / (nt.min - t.min) * 100)) : 100;
+  const mine = s.activity.filter(a => norm(a.email) === norm(c.email));
+  const coupons = s.coupons.filter(k => norm(k.email) === norm(c.email));
+  return `${appbar(esc(s.name), 'closeBrand')}<main class="buyer wrap">
+    <section class="stack" style="gap:10px">${walletCard(b, s.id)}${c.isNew ? '' : walletBtns(b, s.id)}</section>
+    <section class="card">
+      ${c.isNew ? `<p class="small">Todavía no compraste acá. Con tu primera compra recibís <b>${nf(s.rules.bonoBienvenida)} pts</b> de bienvenida y 1 punto cada ${ars(s.rules.pesosPorPunto)}.</p>` : ''}
+      <div class="row" style="align-items:center"><span class="chip" style="flex:0 0 auto">Nivel ${esc(t.name)}${t.mult !== 1 ? ` · compras x${t.mult}` : ''}</span><span class="small muted" style="flex:1 1 auto;text-align:right">${nt ? `${nf(nt.min - c.lifetime)} pts para ${esc(nt.name)}` : 'Nivel máximo'}</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      ${s.rules.puntosCumple && b.birth ? `<p class="small muted">${c.bday === TODAY.slice(0, 4) ? `¡Feliz cumple! Ya recibiste tus ${nf(s.rules.puntosCumple)} pts de regalo.` : `El ${fbday(b.birth)} te regala ${nf(s.rules.puntosCumple)} pts por tu cumpleaños.`}</p>` : ''}
+      <form class="row" data-form="buyerPurchase"><label class="f">Simular compra en ${esc(s.domain)}<input id="bp-amount" name="amount" type="number" min="100" step="100" value="30000"></label><button class="btn pri">Comprar</button></form>
+    </section>
+    <section class="stack"><div class="sec">Canjeá tus puntos</div><div class="grid">
+      ${s.rewards.filter(r => r.active).map(r => `<div class="card reward">
+        <div><span class="eyebrow">${RTYPE[r.type][1]}</span><h3>${esc(r.name)}</h3>${r.stock != null ? `<span class="small muted">Quedan ${r.stock}</span>` : ''}</div>
+        <div class="cost"><span class="pts">${nf(r.cost)} pts</span><button class="btn sm pri" data-act="redeem" data-v="${r.id}" ${!c.isNew && c.points >= r.cost && r.stock !== 0 ? '' : 'disabled'}>${r.stock === 0 ? 'Agotado' : c.points >= r.cost ? 'Canjear' : `Faltan ${nf(r.cost - c.points)}`}</button></div>
+      </div>`).join('') || '<p class="muted small">Esta marca todavía no cargó canjes.</p>'}
+    </div></section>
+    <section class="stack"><div class="sec">Sorteos</div><div class="grid">
+      ${s.raffles.map(f => { const e = f.entries.find(x => norm(x.email) === norm(c.email)); const ok = !c.isNew && c.points >= f.minPoints && c.points >= f.cost;
+        return `<div class="card">
+        <h3>${esc(f.name)}</h3><p class="small">${esc(f.prize)}</p>
+        <p class="small muted">Desde <span class="pts">${nf(f.minPoints)} pts</span> · chance a ${f.cost ? `${nf(f.cost)} pts` : 'gratis'} · cierra ${fdate(f.ends)}</p>
+        ${f.winner ? `<p class="note">Ya se sorteó. Ganó ${esc(f.winner.name)}.</p>` : `<div class="cost reward"><span class="small">${e ? `Tenés ${e.n} chance${e.n > 1 ? 's' : ''}` : 'Todavía no participás'}</span><button class="btn sm pri" data-act="enter" data-v="${f.id}" ${ok ? '' : 'disabled'}>${ok ? 'Sumar una chance' : `Necesitás ${nf(Math.max(f.minPoints, f.cost))} pts`}</button></div>`}
+      </div>` }).join('') || '<p class="muted small">No hay sorteos activos en esta marca.</p>'}
+    </div></section>
+    ${coupons.length ? `<section class="stack"><div class="sec">Mis cupones</div><div class="tbl-wrap"><table><thead><tr><th>Código</th><th>Canje</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>${coupons.map(k => `<tr><td><span class="code">${k.code}</span></td><td>${esc(k.reward)}</td><td class="mono">${fdate(k.date)}</td><td>${k.used ? '<span class="chip">Usado</span>' : '<span class="chip ok">Disponible</span>'}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
+    <section class="stack"><div class="sec">Mis movimientos</div>${activityTable(mine, false)}</section>
+  </main>`;
+}
+
+/* ================= Acciones ================= */
+const NAMES = ['Lucía Fernández', 'Tomás Acosta', 'Valentina Sosa', 'Nicolás Romero', 'Camila Benítez', 'Agustín Medina', 'Florencia Herrera', 'Mateo Castro'];
+
+const acts = {
+  closeModal() { closeModal() },
+  assumptions() {
+    modal(`<h2>Supuestos de este prototipo</h2>
+    <ol class="small">
+      <li><b>Todo es simulado.</b> No hay servidor: los datos viven en tu navegador. “Reiniciar demo” vuelve a los datos de ejemplo.</li>
+      <li><b>Vinculación de tienda.</b> Se simula la instalación por OAuth de Tienda Nube y Shopify. La real necesita registrar la app en cada plataforma.</li>
+      <li><b>Cuenta de empresa con varias tiendas.</b> Una empresa (email + clave) administra N tiendas, cada una con su programa propio.</li>
+      <li><b>Cuenta de cliente.</b> DNI (obligatorio, 7 u 8 números, único), email y clave, con consentimiento según la Ley 25.326. El email se verifica con un código (simulado).</li>
+      <li><b>Fecha de nacimiento.</b> Obligatoria al registrarse; solo mayores de 18 (por los sorteos). Sirve para segmentar por edad y para el regalo de cumpleaños, que cada marca configura y se acredita una vez por año el día del cumple.</li>
+      <li><b>Puntos pendientes.</b> Las compras se asocian a la persona por email o DNI. Si todavía no tiene cuenta, los puntos quedan pendientes y se acreditan cuando se registra y verifica el email.</li>
+      <li><b>Puntos.</b> 1 punto cada $ 100 (configurable), bono en la primera compra, multiplicador por nivel. Los niveles se calculan con los puntos acumulados históricos, no con el saldo.</li>
+      <li><b>Canjes.</b> Cada canje descuenta puntos y genera un código de cupón. En la versión real el cupón se crea en la tienda por API.</li>
+      <li><b>Sorteos.</b> Participa quien tenga el mínimo de puntos en esa marca; cada chance puede costar puntos. Falta revisar el marco legal de sorteos en Argentina.</li>
+      <li><b>Tarjetas en la wallet.</b> Se simula “Agregar a Apple Wallet / Google Wallet”. En la versión real, Apple pide firmar cada tarjeta con una cuenta de desarrollador de Apple, y Google usa la API de Google Wallet para tarjetas de fidelidad. En los dos casos el saldo se puede actualizar a distancia.</li>
+      <li><b>Formato.</b> El prototipo se muestra como app de celular. Para la versión real conviene empezar como web app instalable (sin pasar por las tiendas de apps) y evaluar una app nativa después.</li>
+      <li><b>Puntos ZIGEME (generales).</b> Solo los suman las compras online que llegan de Tienda Nube o Shopify: 1 punto cada $ 1.000 (supuesto). Las compras que el comercio carga a mano suman solo puntos de la tienda.</li>
+      <li><b>Canje de puntos ZIGEME.</b> Se acumulan y se ven en la tarjeta de socio; el catálogo de canjes generales queda para la segunda etapa.</li>
+          </ol>
+    <div class="row"><button class="btn danger" data-act="reset">Reiniciar demo</button><button class="btn pri" data-act="closeModal">Listo</button></div>`);
+  },
+  reset() { try { localStorage.removeItem(KEY) } catch (e) {} S = seed(); ui = { authTab: 'cliente', signup: null, err: '', seg: 'todos' }; closeModal(); render(); toast('Demo reiniciada') },
+  logout() { S.session = null; S.brandId = null; ui.signup = null; ui.err = ''; save(); render() },
+  demoSwitch(v) {
+    if (v === 'buyer') { S.session = { type: 'buyer', dni: '30123456' }; S.brandId = null }
+    else { S.session = { type: 'seller', companyId: 'c1', storeId: S.session?.storeId && S.session.type === 'seller' ? S.session.storeId : 's1' }; S.view = 'resumen' }
+    ui.signup = null; ui.btab = 'marcas'; save(); render(); toTop();
+  },
+  setTheme(v) { try { localStorage.setItem('zigeme-theme', v) } catch (e) {} applyTheme(v); render(); toast(v === 'dark' ? 'Modo oscuro activado' : v === 'light' ? 'Modo claro activado' : 'La app sigue la configuración del celular') },
+  walletAdd(v) {
+    const [key, kind] = v.split('|'); const b = buyer();
+    modal(`<span class="eyebrow">Vista previa simulada · ${kind === 'apple' ? 'Apple Wallet' : 'Google Wallet'}</span>
+      <div class="pass">${walletCard(b, key)}</div>
+      <p class="small muted">Así queda guardada en tu celular. El saldo y el nivel se actualizan solos después de cada compra o canje, y te llega un aviso cuando tenés un descuento disponible.</p>
+      <div class="row"><button class="btn ghost" data-act="closeModal">Cancelar</button><button class="btn pri" data-act="walletConfirm" data-v="${v}">Agregar</button></div>`);
+  },
+  walletConfirm(v) {
+    const [key, kind] = v.split('|'); const b = buyer();
+    b.wallet = Object.assign({}, b.wallet, { [key]: kind }); save(); closeModal(); render();
+    toast(`Tarjeta guardada en ${kind === 'apple' ? 'Apple Wallet' : 'Google Wallet'} (simulado)`);
+  },
+  authTab(v) { ui.authTab = v; ui.err = ''; render() },
+  startSignup(v) { ui.err = ''; ui.signup = v === 'tienda' ? { kind: 'tienda', step: 0, platform: 'tiendanube' } : { kind: 'cliente' }; render() },
+  cancelSignup() { ui.signup = null; ui.err = ''; render() },
+  signupBack() { ui.signup.step--; render() },
+  pickPlat(v) { const f = document.querySelector('[data-form="sellerStep1"]'); if (f) { ui.signup.domain = f.domain.value; ui.signup.name = f.name.value } ui.signup.platform = v; render() },
+  authorize() {
+    const su = ui.signup;
+    const id = 's' + uid();
+    S.stores.push(mkStore(id, su.name, su.platform, su.domain, ['#b4532a', '#6d5bd0', '#2f7d4a', '#1f4e8c', '#a3367a'][S.stores.length % 5], TODAY, { category: su.category || 'Otros' }));
+    if (su.addMode) { company().storeIds.push(id); S.session.storeId = id }
+    else { const co = { id: 'c' + uid(), name: su.company, email: norm(su.email), pass: su.pass, storeIds: [id] }; S.companies.push(co); S.session = { type: 'seller', companyId: co.id, storeId: id } }
+    S.view = 'resumen'; ui.signup = null; save(); render();
+    toast(`${esc(su.name)} quedó conectada con ${PLAT[su.platform].name}`);
+  },
+  addStore() { ui.signup = { kind: 'tienda', step: 1, platform: 'shopify', addMode: true }; render(); toTop() },
+  nav(v) { S.view = v; save(); render(); toTop() },
+  seg(v) { ui.seg = v; render() },
+  btab(v) { ui.btab = v; S.brandId = null; render(); toTop() },
+  dcat(v) { ui.dcat = v; render() },
+  creditBdays() {
+    const st = curStore(); let n = 0;
+    st.customers.filter(c => isBdayToday(birthOf(c))).forEach(c => { if (creditBirthday(st, c)) n++ });
+    save(); render(); toast(n ? `Se acreditó el regalo de cumpleaños a ${n} cliente${n > 1 ? 's' : ''}` : 'No hay cumpleaños pendientes hoy');
+  },
+  goStore(v) { S.session.storeId = v; save(); render() },
+  toggleReward(id) { const r = curStore().rewards.find(r => r.id === id); r.active = !r.active; save(); render() },
+  delReward(id) { const st = curStore(); st.rewards = st.rewards.filter(r => r.id !== id); save(); render(); toast('Canje borrado') },
+  addTier() {
+    const st = curStore(); readTiers(st);
+    const max = Math.max(...st.tiers.map(t => t.min));
+    st.tiers.push({ id: 't' + uid(), name: 'Nuevo nivel', min: max + 2000, mult: 2 }); save(); render();
+  },
+  delTier(id) { const st = curStore(); readTiers(st); st.tiers = st.tiers.filter(t => t.id !== id); save(); render() },
+  draw(id) {
+    const st = curStore(), f = st.raffles.find(f => f.id === id);
+    const pool = f.entries.flatMap(e => Array(e.n).fill(e));
+    const w = pool[Math.floor(Math.random() * pool.length)];
+    f.winner = { email: w.email, name: w.name };
+    st.activity.unshift({ t: 'ganador', email: w.email, name: w.name, pts: 0, detail: `Ganó ${f.name}`, date: TODAY });
+    save(); render(); toast(`Ganó ${esc(w.name)}`);
+  },
+  disconnect() { curStore().connected = false; save(); render(); toast('Tienda desconectada (simulado). Las compras nuevas no suman puntos.') },
+  reconnect() { curStore().connected = true; save(); render(); toast('Tienda conectada otra vez') },
+  openBrand(v) { S.brandId = v; save(); render(); toTop() },
+  closeBrand() { S.brandId = null; save(); render(); toTop() },
+  redeem(id) {
+    const b = buyer(), s = store(S.brandId), c = custFor(s, b), r = s.rewards.find(r => r.id === id);
+    if (!c || c.points < r.cost || r.stock === 0) return;
+    c.points -= r.cost; if (r.stock != null) r.stock--;
+    const k = genCode(s.name.replace(/[^A-Za-z]/g, '').slice(0, 4).toUpperCase());
+    s.coupons.unshift({ code: k, email: c.email, reward: r.name, date: TODAY, used: false });
+    s.activity.unshift({ t: 'canje', email: c.email, name: c.name, pts: -r.cost, detail: r.name, date: TODAY });
+    save(); render();
+    modal(`<span class="eyebrow">Canje confirmado</span><h2>${esc(r.name)}</h2><p>Usá este código en el checkout de ${esc(s.name)}:</p><p><span class="code" style="font-size:1.3rem">${k}</span></p><p class="small muted">En la versión real el cupón se crea en ${PLAT[s.platform].name} al momento del canje.</p><div class="row"><button class="btn pri" data-act="closeModal">Listo</button></div>`);
+  },
+  enter(id) {
+    const b = buyer(), s = store(S.brandId), c = custFor(s, b), f = s.raffles.find(f => f.id === id);
+    if (!c || c.points < f.minPoints || c.points < f.cost) return;
+    c.points -= f.cost;
+    const e = f.entries.find(x => norm(x.email) === norm(c.email));
+    if (e) e.n++; else f.entries.push({ email: c.email, name: c.name, n: 1 });
+    s.activity.unshift({ t: 'sorteo', email: c.email, name: c.name, pts: -f.cost, detail: `Chance en ${f.name}`, date: TODAY });
+    save(); render(); toast('Sumaste una chance');
+  },
+};
+
+function readTiers(st) {
+  const f = document.querySelector('[data-form="tiers"]'); if (!f) return;
+  st.tiers.forEach(t => { if (f[`name-${t.id}`]) { t.name = f[`name-${t.id}`].value; t.min = +f[`min-${t.id}`].value; t.mult = +f[`mult-${t.id}`].value } });
+}
+
+const forms = {
+  loginSeller(d) {
+    const co = S.companies.find(c => norm(c.email) === norm(d.email) && c.pass === d.pass);
+    if (!co) return fail('El email o la clave no coinciden.')
+    ui.err = ''; S.session = { type: 'seller', companyId: co.id, storeId: co.storeIds[0] }; S.view = 'resumen'; save(); render();
+  },
+  loginBuyer(d) {
+    const id = d.id.replace(/\./g, '').trim();
+    const b = S.buyers.find(b => (b.dni === id || norm(b.email) === norm(id)) && b.pass === d.pass);
+    if (!b) return fail('El DNI/email o la clave no coinciden.')
+    ui.err = ''; S.session = { type: 'buyer', dni: b.dni }; S.brandId = null; save(); render();
+  },
+  sellerStep0(d) {
+    if (S.companies.some(c => norm(c.email) === norm(d.email))) return fail('Ya existe una cuenta con ese email.')
+    ui.err = ''; Object.assign(ui.signup, { company: d.company, email: d.email, pass: d.pass, step: 1 }); render();
+  },
+  sellerStep1(d) {
+    let dom = d.domain.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+    if (!dom.includes('.')) dom += PLAT[ui.signup.platform].suffix;
+    Object.assign(ui.signup, { domain: dom, name: d.name.trim(), category: d.category, step: 2 }); render();
+  },
+  buyerSignup(d) {
+    const n = d.dni.replace(/\D/g, '');
+    if (n.length < 7 || n.length > 8) return fail('El DNI tiene que tener 7 u 8 números.')
+    if (S.buyers.some(b => b.dni === n)) return fail('Ya hay una cuenta con ese DNI. Entrá con tu clave.')
+    if (S.buyers.some(b => norm(b.email) === norm(d.email))) return fail('Ese email ya está en uso.')
+    const age = ageOf(d.birth);
+    if (!d.birth || age == null || age < 0 || age > 110) return fail('Revisá la fecha de nacimiento.')
+    if (age < 18) return fail('Para crear una cuenta tenés que ser mayor de 18 años.')
+    if (!d.consent) return fail('Necesitamos tu consentimiento para guardar el DNI.')
+    ui.err = ''; ui.signup = { kind: 'verify', pending: { dni: n, name: d.name.trim(), email: norm(d.email), pass: d.pass, birth: d.birth }, code: String(Math.floor(100000 + Math.random() * 900000)) }; render();
+  },
+  verify(d) {
+    if (d.code.trim() !== ui.signup.code) return fail('El código no coincide. Revisá el email.')
+    const b = ui.signup.pending, n = b.dni;
+    S.buyers.push(b);
+    const found = S.stores.filter(s => custFor(s, b));
+    found.forEach(s => { const c = custFor(s, b); if (!c.dni) c.dni = n });
+    ui.err = ''; ui.signup = null; S.session = { type: 'buyer', dni: n }; S.brandId = null; save(); render();
+    toast(found.length ? `Email verificado. Se acreditaron tus puntos pendientes en ${found.length} tienda${found.length > 1 ? 's' : ''}` : 'Cuenta creada. Comprá en una tienda adherida para empezar a sumar.');
+  },
+  rules(d) { const st = curStore(); st.rules = { pesosPorPunto: +d.pesosPorPunto, bonoBienvenida: +d.bonoBienvenida, vencimientoMeses: +d.vencimientoMeses, puntosCumple: +d.puntosCumple }; save(); render(); toast('Reglas guardadas') },
+  tiers() { const st = curStore(); readTiers(st); save(); render(); toast('Niveles guardados') },
+  addReward(d) { curStore().rewards.push({ id: 'r' + uid(), type: d.type, name: d.name.trim(), cost: +d.cost, stock: d.stock === '' ? null : +d.stock, active: true }); save(); render(); toast('Canje agregado') },
+  addRaffle(d) { curStore().raffles.unshift({ id: 'f' + uid(), name: d.name.trim(), prize: d.prize.trim(), minPoints: +d.minPoints, cost: +d.cost, ends: d.ends, entries: [], winner: null }); save(); render(); toast('Sorteo creado') },
+  simPurchase(d) {
+    const st = curStore();
+    if (!st.connected) return toast('La tienda está desconectada: la compra no suma puntos.');
+    let email = d.email, name;
+    if (email === '__new') { name = NAMES[Math.floor(Math.random() * NAMES.length)]; email = name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(' ', '.') + Math.floor(Math.random() * 90 + 10) + '@gmail.com' }
+    else name = custOf(st, email).name;
+    const r = purchase(st, { email, name, amount: +d.amount, manual: d.origin === 'manual' });
+    save(); render(); toast(`${esc(r.c.name)} sumó ${nf(r.p + r.bonus)} pts en ${esc(st.name)}${r.gen ? ` y ${nf(r.gen)} pts ZIGEME` : ' (carga manual, sin puntos ZIGEME)'}`);
+  },
+  buyerPurchase(d) {
+    const b = buyer(), s = store(S.brandId);
+    if (!s.connected) return toast('Esta tienda está desconectada: la compra no suma puntos.');
+    const r = purchase(s, { email: b.email, name: b.name, dniNum: b.dni, amount: +d.amount || 0 });
+    save(); render(); toast(`Sumaste ${nf(r.p + r.bonus)} pts en ${esc(s.name)} y ${nf(r.gen)} pts ZIGEME`);
+  },
+};
+
+document.addEventListener('click', e => {
+  const stop = e.target.closest('[data-stop]');
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  if (stop && el.classList.contains('ov')) return;
+  e.preventDefault();
+  acts[el.dataset.act]?.(el.dataset.v);
+});
+document.addEventListener('submit', e => {
+  const f = e.target.closest('[data-form]'); if (!f) return;
+  e.preventDefault(); curForm = f;
+  forms[f.dataset.form]?.(Object.fromEntries(new FormData(f)));
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset.change === 'switchStore') { S.session.storeId = e.target.value; save(); render() }
+});
+document.addEventListener('input', e => {
+  if (e.target.dataset.input === 'dq') { ui.dq = e.target.value; render(); const i = document.getElementById('dir-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length) }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal() });
+
+load(); applyTheme(getTheme()); render();
+</script>
+</body>
+</html>
