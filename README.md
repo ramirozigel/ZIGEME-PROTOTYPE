@@ -6,6 +6,7 @@ Es un único `index.html` sin servidor ni dependencias: abrilo en el navegador. 
 ## Cuentas demo
 - Empresa: `admin@lupegroup.com.ar` / `demo1234` (administra TIFOX y Elite Sport)
 - Cliente: DNI `30123456` / `demo1234`
+- Administrador: `admin@zigeme.com.ar` / `zigeme-admin-26` (después pide el código que aparece en pantalla)
 - Para probar el registro con puntos pendientes: registrate con el email `mgomez@hotmail.com`.
 
 ## Marcas de ejemplo
@@ -26,6 +27,9 @@ TIFOX, Elite Sport, Morph, TiendaVGO, Bensimon y Playmobil aparecen solo como ej
 - **¿Olvidaste tu clave?** para clientes y empresas: muestra el email con el link (simulado), y al elegir la clave nueva entra directo. No revela si el dato está registrado.
 - **Entrar con mi Tienda Nube** (comercio): pantalla de Tienda Nube simulada. Si la tienda ya tiene ZIGEME entra a su panel (probá `tifox.com.ar`); si no, la instala y después pide crear email y clave en Tu tienda.
 - **Email de verificación con la marca ZIGEME** (código en caja amarilla) y botón "Mandar otro código".
+- **Panel de administrador de ZIGEME** ("Ver como administrador" o "Soy administrador de ZIGEME", con clave + código por email): Tiendas (estado de pago, suspender y reactivar, entrar como la tienda en solo lectura), Socios (Corregir datos con motivo, Mandar link para cambiar la clave), Canjes (buscar y Anular devolviendo los puntos), Arrepentimientos (Aprobar o Rechazar) y Registro de todo lo que hace el administrador. Demo: `admin@zigeme.com.ar` / `zigeme-admin-26`.
+- **Producto de regalo**: en Canjes el comercio busca en su catálogo (simulado), elige un producto y define los puntos (sugerido: precio ÷ 100). El cliente lo ve con su valor; sin stock no se canjea.
+- **Ayuda / Soporte** (soporte@zigeme.com.ar) y **Botón de arrepentimiento**: visibles en la entrada, en Cuenta y en Tu tienda. El pedido da un código ARR de seguimiento; desde Mis cupones está "Me arrepentí" con el cupón ya cargado.
 
 ## Supuestos
 1. Todo es simulado: no hay backend ni integración real.
