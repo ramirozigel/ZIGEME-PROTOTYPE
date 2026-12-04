@@ -458,7 +458,7 @@ const CATALOGS = {
   s4: [{ id: 'p41', name: 'Guantes de arquero Junior', price: 28000, inStock: true }, { id: 'p42', name: 'Guantes de arquero Pro', price: 62000, inStock: true }, { id: 'p43', name: 'Bolso para guantes', price: 14000, inStock: true }],
 };
 const BILLING = { prueba: 'Período de prueba', al_dia: 'Al día', debe: 'Debe', sin_cargo: 'Sin cargo' };
-const ADMIN = { email: 'admin@zigeme.com.ar', pass: 'zigeme-admin-26' };
+const ADMIN = { email: 'admin@zigeme.com.ar' };
 const SOPORTE = 'soporte@zigeme.com.ar';
 const DIAS_ARREPENTIMIENTO = 10;
 // Niveles de cliente: Bronce (desde la primera compra), Gold, Platinum y Zafiro. Cada tienda elige meses y montos.
@@ -660,12 +660,13 @@ const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 
 function render() {
   const app = document.getElementById('app');
+  // La demo no muestra el panel de administrador: una sesión vieja de admin o de modo soporte se cierra.
+  if (S.session && (S.session.type === 'admin' || S.session.soporte)) S.session = null;
   const sess = S.session;
   let view, tabs = '', sunny = false;
   if (ui.pub) { view = viewPub(); sunny = false }
   else if (!sess) { view = viewAuth(); sunny = !ui.signup }
   else if (sess.type === 'seller') { view = viewSeller(); tabs = sellerTabbar() }
-  else if (sess.type === 'admin') { view = viewAdmin(); tabs = adminTabbar() }
   else { view = viewBuyer(); tabs = buyerTabbar(); sunny = !S.brandId && (!ui.btab || ui.btab === 'marcas') }
   app.innerHTML = `
   <div class="stage">
@@ -680,14 +681,12 @@ function render() {
           <li>Cliente demo: DNI 30123456, clave demo1234.</li>
           <li>Empresa demo: admin@lupegroup.com.ar, clave demo1234.</li>
           <li>Probá la pestaña Tarjetas y agregá una a la wallet.</li>
-          <li>Administrador: ${ADMIN.email}, clave ${ADMIN.pass} (y el código que llega por email).</li>
           <li>Nuevo: niveles Bronce, Gold, Platinum y Zafiro por tienda (en el comercio, Reglas de puntos → Niveles de clientes).</li>
           <li>La tarjeta de sellos de Morph ya está completa para canjear. En el comercio, probá “Entrar con mi Tienda Nube” y “¿Olvidaste tu clave?”.</li>
         </ul>
       </div>
       <div class="acts">
         <button class="btn sm pri" data-act="demoSwitch" data-v="${sess?.type === 'buyer' ? 'seller' : 'buyer'}">${sess?.type === 'buyer' ? 'Ver como comercio' : 'Ver como cliente'}</button>
-        ${sess?.type === 'admin' ? '' : '<button class="btn sm" data-act="demoSwitch" data-v="admin">Ver como administrador</button>'}
         <button class="btn sm" data-act="assumptions">Supuestos</button>
         ${sess ? '<button class="btn sm ghost" data-act="logout">Salir</button>' : ''}
       </div>
@@ -811,7 +810,6 @@ function viewAuth() {
   else if (su?.kind === 'verify') box = viewVerify();
   else if (su?.kind === 'forgot' || su?.kind === 'forgotSent' || su?.kind === 'reset') box = viewForgot();
   else if (su?.kind === 'tn') box = viewTnLogin();
-  else if (su?.kind === 'admin') box = viewAdminLogin();
   else box = `
     <div class="tabs" role="tablist">
       <button class="${ui.authTab === 'cliente' ? 'on' : ''}" data-act="authTab" data-v="cliente">Soy cliente</button>
@@ -839,8 +837,7 @@ function viewAuth() {
       <p class="small muted">¿Primera vez? <button class="btn sm" data-act="startSignup" data-v="cliente">Crear cuenta con DNI</button></p>
     `}
     <p class="small muted">Los datos de ejemplo ya están cargados. La clave de las cuentas demo es <span class="code">demo1234</span>.</p>
-    ${helpLinks()}
-    <p class="small muted"><button class="linkbtn" data-act="adminLogin">Soy administrador de ZIGEME</button></p>`;
+    ${helpLinks()}`;
   return `
   <main class="auth wrap">
     ${su ? appbar({ tienda: 'Alta de comercio', verify: 'Verificar email', forgot: 'Recuperar clave', forgotSent: 'Recuperar clave', reset: 'Clave nueva', tn: 'Entrar con Tienda Nube', admin: 'Administrador' }[su.kind] || 'Crear cuenta', 'cancelSignup') : `<section class="auth-intro">
@@ -1005,18 +1002,6 @@ function viewForgot() {
     </form>`;
 }
 
-function viewAdminLogin() {
-  const su = ui.signup, err = ui.err ? `<p class="err">${esc(ui.err)}</p>` : '';
-  if (su.step === 'code') return `<h2>Revisá tu email</h2><p class="muted small">Te mandamos un código de 6 números. Vence en 10 minutos.</p>
-    <span class="eyebrow">Así llega el email (simulado)</span>${mailCode(su.email, su.code).replace('Tu código para verificar tu email es:', 'Tu código para entrar al panel de administrador es:').replace('Vence en 15 minutos. Si no te registraste en ZIGEME, ignorá este mensaje.', 'Vence en 10 minutos. Si no fuiste vos, avisá enseguida.')}
-    <form class="stack" data-form="adminCode"><label class="f">Código<input id="ad-code" name="code" inputmode="numeric" maxlength="6" required></label>${err}<button class="btn pri">Entrar al panel</button></form>`;
-  return `<h2>Panel de administrador</h2><p class="muted small">Entrá con tu email y tu clave. Después te mandamos un código por email.</p>
-    <form class="stack" data-form="adminLogin">
-      <label class="f">Email<input id="ad-email" name="email" type="email" required value="${ADMIN.email}"></label>
-      <label class="f">Clave<input id="ad-pass" name="pass" type="password" required value="${ADMIN.pass}"></label>
-      ${err}<button class="btn pri">Seguir</button>
-    </form>`;
-}
 
 function viewTnLogin() {
   const su = ui.signup;
@@ -1350,155 +1335,23 @@ function sTienda(st, co) {
   </div>`;
 }
 
-/* ---------- Panel de administrador (ZIGEME) ---------- */
-const ANAV = [['tiendas', 'Tiendas', 'store'], ['socios', 'Socios', 'users'], ['canjes', 'Canjes', 'gift'], ['arrep', 'Arrepent.', 'undo'], ['registro', 'Registro', 'list']];
-function adminTabbar() {
-  const v = S.aview || 'tiendas';
-  return `<nav class="tabbar" aria-label="Secciones">${ANAV.map(([k, l, i]) => `<button class="${v === k ? 'on' : ''}" data-act="anav" data-v="${k}"><span class="pip"></span>${svg(i)}${l}</button>`).join('')}</nav>`;
-}
-function billChip(s) {
-  const b = s.billing || { status: 'prueba' }, vencido = b.paidUntil && b.paidUntil < TODAY;
-  if (b.status === 'debe') return '<span class="chip bad">Debe</span>';
-  if (b.status === 'al_dia' && vencido) return `<span class="chip bad">Vencido el ${fdate(b.paidUntil)}</span>`;
-  if (b.status === 'al_dia') return `<span class="chip ok">${b.paidUntil ? `Al día hasta ${fdate(b.paidUntil)}` : 'Al día'}</span>`;
-  return `<span class="chip">${BILLING[b.status]}</span>`;
-}
-const debe = s => s.billing?.status === 'debe' || (s.billing?.status === 'al_dia' && s.billing.paidUntil && s.billing.paidUntil < TODAY);
-const stState = s => s.suspended ? '<span class="chip bad">Suspendida</span>' : s.connected ? '<span class="chip ok">Activa</span>' : '<span class="chip warn">Desinstalada</span>';
-const ventas30 = s => s.activity.filter(a => a.t === 'compra' && daysBetween(a.date, TODAY) <= 30).reduce((t, a) => t + (+((a.detail.match(/\$ [\d.]+/) || ['0'])[0].replace(/\D/g, '')) || 0), 0);
-const coOf = s => S.companies.find(c => c.storeIds.includes(s.id));
+/* ---------- Ayudas de canjes y arrepentimiento ---------- */
 function auditAdd(action, target, detail) {
   const d = new Date(), hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   S.audit.unshift({ date: `${TODAY} ${hh}`, admin: S.session?.email || ADMIN.email, action, target, detail: detail || '' });
 }
-function aHead(title, sub) { return `<div class="stack" style="gap:4px"><span class="eyebrow">Panel de administrador · ZIGEME</span><h1>${title}</h1>${sub ? `<p class="muted small">${sub}</p>` : ''}</div>` }
-function viewAdmin() {
-  const a = ui.admin || (ui.admin = {});
-  const v = S.aview || 'tiendas';
-  const top = `<header class="appbar"><span class="logo-dot" style="background:#22264b;color:#ffcf3f">Z</span><h2>ZIGEME admin</h2><span class="chip">${esc(S.session.email)}</span></header>`;
-  const body = v === 'tiendas' ? (a.store ? aTienda(store(a.store)) : aTiendas()) : v === 'socios' ? (a.person ? aSocio(a.person) : aSocios()) : v === 'canjes' ? aCanjes() : v === 'arrep' ? aArrep() : aRegistro();
-  return `${top}<div class="shell wrap"><main class="main">${body}</main></div>`;
-}
-function aTiendas() {
-  const f = ui.admin.filtro || '', all = S.stores;
-  const list = all.filter(s => !f || (f === 'active' ? s.connected && !s.suspended : f === 'suspended' ? !!s.suspended : f === 'debe' ? debe(s) : true));
-  return `${aHead('Tiendas', 'Todas las tiendas que instalaron ZIGEME.')}
-  <div class="kpis">
-    <div class="kpi"><span>Tiendas activas</span><b>${nf(all.filter(s => s.connected && !s.suspended).length)}</b></div>
-    <div class="kpi"><span>Suspendidas</span><b>${nf(all.filter(s => s.suspended).length)}</b></div>
-    <div class="kpi"><span>Con pago atrasado</span><b>${nf(all.filter(debe).length)}</b></div>
-    <div class="kpi"><span>Ventas con puntos (30 días)</span><b>${ars(all.reduce((t, s) => t + ventas30(s), 0))}</b></div>
-  </div>
-  <label class="f">Mostrar<select id="adm-filtro" data-change="aFiltro">${[['', 'Todas'], ['active', 'Activas'], ['suspended', 'Suspendidas'], ['debe', 'Con pago atrasado']].map(([k, l]) => `<option value="${k}" ${f === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-  <div class="list">${list.map(s => `<button class="adm-row" style="grid-template-columns:minmax(0,1fr)" data-act="aStore" data-v="${s.id}"><div style="display:flex;gap:10px;align-items:center;min-width:0">${av(s, 'width:36px;height:36px')}<div style="min-width:0"><b>${esc(s.name)}</b><div class="s">${PLAT[s.platform].name} · desde ${fdate(s.connectedAt)} · ${esc(coOf(s)?.name || 'Sin empresa')}</div></div></div><div class="acts" style="justify-content:start">${stState(s)}${billChip(s)}</div></button>`).join('') || '<p class="small muted" style="padding:14px">No hay tiendas que coincidan.</p>'}</div>`;
-}
-function aTienda(s) {
-  const b = s.billing, co = coOf(s), log = S.audit.filter(x => x.target === s.name);
-  const opt = k => `<option value="${k}" ${b.status === k ? 'selected' : ''}>${BILLING[k]}</option>`;
-  return `<button class="btn sm ghost" style="justify-self:start" data-act="aBack">← Todas las tiendas</button>
-  <div class="brand-top">${av(s)}<div><h1 style="font-size:1.4rem">${esc(s.name)}</h1><span class="small muted">${esc(s.domain)} · ${PLAT[s.platform].name}</span></div></div>
-  <div class="acts" style="justify-content:start">${stState(s)}${billChip(s)}</div>
-  <div class="kpis">
-    <div class="kpi"><span>Ventas 30 días</span><b>${ars(ventas30(s))}</b></div>
-    <div class="kpi"><span>Compradores</span><b>${nf(s.customers.length)}</b></div>
-    <div class="kpi"><span>Puntos de la tienda en circulación</span><b>${nf(s.customers.reduce((t, c) => t + c.points, 0))}</b></div>
-    <div class="kpi"><span>Cupones</span><b>${nf(s.coupons.length)}</b></div>
-  </div>
-  <div class="card"><h3>Entrar como la tienda</h3><p class="small muted">Abre el panel del comercio tal como lo ve él, en modo <b>solo lectura</b> y por 1 hora. Queda anotado en el registro.</p><div><button class="btn pri" data-act="impersonate" data-v="${s.id}">Entrar como la tienda</button></div></div>
-  <form class="card" data-form="billing">
-    <h3>Pago del fee mensual</h3>
-    <div class="row">
-      <label class="f">Estado<select id="bl-st" name="status">${Object.keys(BILLING).map(opt).join('')}</select></label>
-      <label class="f">Pagado hasta<input id="bl-until" name="paidUntil" type="date" value="${esc(b.paidUntil || '')}"></label>
-    </div>
-    <label class="f">Nota<input id="bl-note" name="note" maxlength="300" value="${esc(b.note || '')}" placeholder="Ej.: paga por transferencia el día 10"></label>
-    <p class="small muted">Si está “Al día” y pasa la fecha de “pagado hasta”, aparece como vencido.</p>
-    <div class="row"><button class="btn pri">Guardar</button></div>
-  </form>
-  ${s.suspended ? `<div class="card"><h3>Tienda suspendida</h3><p class="small">Desde el ${fdate(s.suspended.at)}. Motivo: ${esc(s.suspended.reason)}</p><p class="small muted">No suma puntos, no aparece en la app y sigue suspendida aunque reinstale. No se borra nada.</p><div><button class="btn pri" data-act="reactivate" data-v="${s.id}">Reactivar la tienda</button></div></div>`
-    : `<form class="card" data-form="suspend"><h3>Suspender</h3><p class="small muted">Una tienda suspendida no suma puntos, no aparece en la app y sigue suspendida aunque reinstale. No se borra nada.</p><label class="f">Motivo<input id="sus-why" name="reason" required maxlength="300" placeholder="Ej.: falta de pago"></label><div class="row"><button class="btn danger">Suspender</button></div></form>`}
-  <div class="card"><h3>Empresa</h3><p class="small">${esc(co?.name || '–')} · ${esc(co?.email || 'sin email')}</p>${co?.email ? `<div><button class="btn sm" data-act="sendReset" data-v="co|${co.id}">Mandar link para cambiar la clave</button></div>` : ''}</div>
-  <div class="stack" style="gap:10px"><h3>Últimas ventas</h3>${activityTable(s.activity.filter(x => x.t === 'compra').slice(0, 6), true)}</div>
-  <div class="stack" style="gap:10px"><h3>Registro de esta tienda</h3>${auditTable(log)}</div>`;
-}
-function personRows(q) {
-  const rows = S.buyers.map(b => ({ b, key: b.dni, name: b.name, email: b.email, dni: b.dni }));
-  const pend = [];
-  S.stores.forEach(s => s.customers.forEach(c => { if (!S.buyers.some(b => norm(b.email) === norm(c.email) || (c.dni && b.dni === c.dni)) && !pend.some(p => norm(p.email) === norm(c.email))) pend.push({ name: c.name, email: c.email, dni: c.dni, store: s.name, points: c.points }) }));
-  const m = x => !q || norm(`${x.name} ${x.email} ${x.dni || ''}`).includes(norm(q).replace(/\./g, ''));
-  return { rows: rows.filter(m), pend: pend.filter(m) };
-}
-function aSocios() {
-  const q = ui.admin.q || '', { rows, pend } = personRows(q);
-  return `${aHead('Socios', 'Personas con cuenta ZIGEME y compras de gente que todavía no se registró.')}
-  <form class="row" data-form="aSearch"><label class="f" style="flex:1 1 200px">Email / DNI / nombre<input id="as-q" name="q" value="${esc(q)}"></label><button class="btn">Buscar</button></form>
-  <div class="stack" style="gap:8px"><div class="sec">Personas con cuenta ZIGEME</div><div class="list">${rows.map(r => `<button class="adm-row" data-act="aPerson" data-v="${r.key}"><div><b>${esc(r.name)}</b><div class="s">${esc(r.email)} · DNI ${dni(r.dni)}</div></div><strong>${nf(buyerBrands(r.b).reduce((t, s) => t + custFor(s, r.b).points, 0))} pts</strong></button>`).join('') || '<p class="small muted" style="padding:14px">Nadie con cuenta coincide.</p>'}</div></div>
-  <div class="stack" style="gap:8px"><div class="sec">Sin cuenta ZIGEME (puntos pendientes)</div><div class="list">${pend.map(r => `<div class="adm-row"><div><b>${esc(r.name)}</b><div class="s">${esc(r.email)} · ${esc(r.store)}</div></div><strong>${nf(r.points)} pts</strong></div>`).join('') || '<p class="small muted" style="padding:14px">No hay compras pendientes con esos datos.</p>'}</div></div>`;
-}
-function aSocio(key) {
-  const b = S.buyers.find(x => x.dni === key); if (!b) return '<p>Esa persona no existe.</p>';
-  const brands = buyerBrands(b), edit = ui.admin.edit;
-  const coupons = brands.flatMap(s => s.coupons.filter(k => norm(k.email) === norm(custFor(s, b).email)).map(k => ({ ...k, store: s.name })));
-  const movs = brands.flatMap(s => s.activity.filter(a => norm(a.email) === norm(custFor(s, b).email)).map(a => ({ ...a, store: s.name }))).sort((x, y) => y.date.localeCompare(x.date)).slice(0, 10);
-  return `<button class="btn sm ghost" style="justify-self:start" data-act="aBackSocios">← Buscar socios</button>
-  ${aHead(esc(b.name))}
-  ${edit ? `<form class="card" data-form="editPerson"><h3>Corregir datos</h3>
-      <label class="f">Nombre<input id="ep-n" name="name" required value="${esc(b.name)}"></label>
-      <label class="f">Email<input id="ep-e" name="email" type="email" required value="${esc(b.email)}"></label>
-      <label class="f">DNI<input id="ep-d" name="dni" inputmode="numeric" required value="${esc(b.dni)}"></label>
-      <label class="f">Fecha de nacimiento<input id="ep-b" name="birth" type="date" required value="${esc(b.birth)}"></label>
-      <label class="f">Motivo del cambio <span class="h">Queda en el registro</span><input id="ep-why" name="reason" required maxlength="300" placeholder="Ej.: pidió corregir el email por soporte"></label>
-      <div class="row"><button type="button" class="btn ghost" data-act="aEdit" data-v="0">Cancelar</button><button class="btn pri">Guardar cambios</button></div></form>`
-    : `<div class="card"><div class="tbl-wrap"><table><tbody><tr><th>Email</th><td>${esc(b.email)}</td></tr><tr><th>DNI</th><td class="mono">${dni(b.dni)}</td></tr><tr><th>Fecha de nacimiento</th><td>${fdate(b.birth)}</td></tr></tbody></table></div>
-      <div class="acts" style="justify-content:start"><button class="btn sm pri" data-act="aEdit" data-v="1">Corregir datos</button><button class="btn sm" data-act="sendReset" data-v="b|${b.dni}">Mandar link para cambiar la clave</button></div></div>`}
-  <div class="stack" style="gap:8px"><h3>Saldos</h3><div class="list"><div class="adm-row"><b>ZIGEME (generales)</b><strong>${nf(genOf(b))} pts</strong></div>${brands.map(s => `<div class="adm-row"><b>${esc(s.name)}</b><strong>${nf(custFor(s, b).points)} pts</strong></div>`).join('')}</div></div>
-  <div class="stack" style="gap:8px"><h3>Cupones</h3>${coupons.length ? `<div class="tbl-wrap"><table><thead><tr><th>Código</th><th>Tienda</th><th>Premio</th><th>Estado</th></tr></thead><tbody>${coupons.map(k => `<tr><td><span class="code">${esc(k.code)}</span></td><td>${esc(k.store)}</td><td>${esc(k.reward)}</td><td>${couponState(k)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted">Todavía no canjeó nada.</p>'}</div>
-  <div class="stack" style="gap:8px"><h3>Movimientos de puntos</h3>${activityTable(movs, false)}</div>`;
-}
-function couponState(k) { return k.cancelled ? '<span class="chip bad">Anulado</span>' : k.used ? '<span class="chip">Usado</span>' : '<span class="chip ok">Sin usar</span>' }
-function allCoupons() { return S.stores.flatMap(s => s.coupons.map(k => ({ k, s, c: custOf(s, k.email) }))).sort((x, y) => y.k.date.localeCompare(x.k.date)) }
 const anulable = k => !k.used && !k.cancelled && k.kind !== 'sellos' && k.cost;
-function plazo(k) { const d = DIAS_ARREPENTIMIENTO - daysBetween(k.date, TODAY); return k.used || k.cancelled ? '' : d >= 0 ? `<span class="s">quedan ${d} día${d === 1 ? '' : 's'} para arrepentirse</span>` : '<span class="s">fuera del plazo de 10 días</span>' }
-function aCanjes() {
-  const q = norm(ui.admin.cq || '');
-  const list = allCoupons().filter(({ k, s, c }) => !q || norm(`${k.code} ${k.email} ${c?.name || ''} ${c?.dni || ''} ${s.name}`).includes(q));
-  return `${aHead('Canjes', 'Buscá un canje por código de cupón, email, DNI, nombre del socio o tienda. Anular borra el cupón en la tienda y devuelve los puntos.')}
-  <form class="row" data-form="aCanjeSearch"><label class="f" style="flex:1 1 200px">Buscar<input id="ac-q" name="q" value="${esc(ui.admin.cq || '')}" placeholder="Código, email, DNI, socio o tienda"></label><button class="btn">Buscar</button></form>
-  <div class="list">${list.map(({ k, s, c }) => `<div class="adm-row" style="grid-template-columns:1fr">
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="code">${esc(k.code)}</span>${couponState(k)}</div>
-      <div><b>${esc(k.reward)}</b><div class="s">${esc(s.name)} · ${esc(c?.name || k.email)} · ${fdate(k.date)}${k.cost ? ` · ${nf(k.cost)} pts` : ''}</div>${k.cancelled ? `<div class="s">${esc(k.cancelled.by)} · ${esc(k.cancelled.reason)}</div>` : plazo(k)}</div>
-      ${anulable(k) ? `<form class="row" data-form="anular" data-v="${s.id}|${k.code}"><input id="an-${esc(k.code)}" name="reason" placeholder="Motivo" required maxlength="300" style="flex:1 1 140px"><button class="btn sm danger">Anular y devolver ${nf(k.cost)} pts</button></form>` : ''}
-    </div>`).join('') || '<p class="small muted" style="padding:14px">No encontramos canjes con esa búsqueda.</p>'}</div>`;
-}
 function findCanje(r) {
   for (const s of S.stores) { const k = s.coupons.find(x => x.code === r.coupon); if (k) { const c = custOf(s, k.email); if (norm(k.email) === norm(r.email) || (r.dni && c?.dni === r.dni)) return { s, k, c } } }
   return null;
 }
-function aArrep() {
-  const todos = ui.admin.arrAll, list = S.requests.filter(r => todos || r.status === 'open');
-  const st = { open: '<span class="chip warn">Pendiente</span>', done: '<span class="chip ok">Aprobado</span>', rejected: '<span class="chip">Rechazado</span>' };
-  return `${aHead('Arrepentimientos', `Pedidos del botón de arrepentimiento. Aprobar anula el canje y devuelve los puntos. Plazo: ${DIAS_ARREPENTIMIENTO} días corridos desde el canje.`)}
-  <div class="tabs" role="tablist"><button class="${todos ? '' : 'on'}" data-act="arrAll" data-v="0">Ver solo pendientes</button><button class="${todos ? 'on' : ''}" data-act="arrAll" data-v="1">Ver todos</button></div>
-  <div class="list">${list.map(r => { const f = findCanje(r);
-    return `<div class="adm-row" style="grid-template-columns:1fr">
-      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="code">${esc(r.code)}</span>${st[r.status]}</div>
-      <div><b>${esc(r.name)}</b><div class="s">${esc(r.email)}${r.dni ? ' · DNI ' + dni(r.dni) : ''} · ${fdate(r.date)}</div>${r.detail ? `<div class="small">“${esc(r.detail)}”</div>` : ''}</div>
-      <div class="small">${f ? `Canje: <b>${esc(f.k.reward)}</b> en ${esc(f.s.name)} · ${couponState(f.k)} ${plazo(f.k)}` : `<span class="chip warn">Sin canje encontrado</span> <span class="s">Cupón ${esc(r.coupon || '–')}${r.store ? ' · ' + esc(r.store) : ''}</span>`}</div>
-      ${r.status === 'open' ? `<div class="acts" style="justify-content:start">${f && anulable(f.k) ? `<button class="btn sm pri" data-act="arrApprove" data-v="${r.code}">Aprobar y devolver ${nf(f.k.cost)} pts</button>` : ''}</div>
-        <form class="row" data-form="arrReject" data-v="${r.code}"><input id="rj-${r.code}" name="reason" placeholder="Motivo del rechazo" required maxlength="300" style="flex:1 1 140px"><button class="btn sm danger">Rechazar</button></form>`
-      : `<div class="s">${esc(r.resolution || '')}</div>`}
-    </div>` }).join('') || '<p class="small muted" style="padding:14px">No hay pedidos pendientes.</p>'}</div>`;
-}
-function auditTable(rows) {
-  return rows.length ? `<div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Quién</th><th>Qué</th><th>Sobre</th><th>Detalle</th></tr></thead><tbody>${rows.map(a => `<tr><td class="mono">${fdate(a.date.slice(0, 10))} ${a.date.slice(11)}</td><td>${esc(a.admin)}</td><td>${esc(a.action)}</td><td>${esc(a.target)}</td><td>${esc(a.detail)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted">Sin acciones registradas.</p>';
-}
-function aRegistro() { return `${aHead('Registro', 'Todo lo que hace un administrador: quién, qué y cuándo.')}${auditTable(S.audit)}` }
 function cancelCoupon(s, k, reason) {
   const c = custOf(s, k.email);
   k.cancelled = { by: S.session?.email || ADMIN.email, reason, date: TODAY };
   if (c) { c.points += k.cost; s.activity.unshift({ t: 'canje', email: c.email, name: c.name, pts: k.cost, detail: `Canje anulado: ${k.reward} (${reason})`, date: TODAY }) }
   auditAdd('Anuló un canje', s.name, `${k.code} · ${reason} · devolvió ${nf(k.cost)} pts`);
 }
+
 
 /* ---------- Cliente ---------- */
 function buyerBrands(b) { return S.stores.filter(s => custFor(s, b)) }
@@ -1633,7 +1486,6 @@ const acts = {
       <li><b>Tarjeta de sellos.</b> Cada tienda la activa si quiere: elige la compra mínima, cuántos sellos y el premio. Cada compra pagada que supere el mínimo (sin contar el envío) da un sello, también las cargadas a mano. Con la tarjeta llena, el cliente toca “Canjear tarjeta” y se crea un cupón de uso único en la tienda.</li>
       <li><b>Recompra.</b> “Tus clientes vuelven a comprar cada X” es el promedio de días entre una compra y la siguiente del mismo cliente, dicho en palabras.</li>
       <li><b>¿Olvidaste tu clave?</b> Clientes y empresas reciben un link de un solo uso que vence en 1 hora. La app no dice si el email está registrado. Acá el email se muestra en pantalla.</li>
-      <li><b>Panel de administrador.</b> Solo para el equipo de ZIGEME (clave + código por email). Ve todas las tiendas con su estado de pago, las suspende o reactiva, entra como la tienda en solo lectura, corrige datos de socios, les manda el link para cambiar la clave, anula canjes y resuelve los pedidos de arrepentimiento. Todo queda en el Registro.</li>
       <li><b>Producto de regalo.</b> La tienda elige un producto de su catálogo y define cuántos puntos cuesta (sugerido: precio ÷ 100). Al canjear se crea un cupón de uso único por el precio del día, limitado a ese producto. Sin stock no se canjea. Acá el catálogo es inventado.</li>
       <li><b>Botón de arrepentimiento.</b> 10 días corridos desde el canje (Res. 424/2020). El pedido da un código ARR para seguimiento y lo revisa una persona: si el cupón no se usó, se anula y vuelven los puntos.</li>
       <li><b>Entrar con mi Tienda Nube.</b> El comercio entra con su admin de Tienda Nube y llega al panel. Después crea su email y clave para entrar directo. Acá la pantalla de Tienda Nube es simulada.</li>
@@ -1644,7 +1496,6 @@ const acts = {
   logout() { ui.pub = null; ui.admin = {}; S.session = null; S.brandId = null; ui.signup = null; ui.err = ''; save(); render() },
   demoSwitch(v) {
     ui.pub = null; ui.admin = {};
-    if (v === 'admin') { S.session = { type: 'admin', email: ADMIN.email }; S.aview = 'tiendas'; ui.signup = null; save(); render(); toTop(); return }
     if (v === 'buyer') { S.session = { type: 'buyer', dni: '30123456' }; S.brandId = null }
     else { S.session = { type: 'seller', companyId: 'c1', storeId: S.session?.storeId && S.session.type === 'seller' ? S.session.storeId : 's1' }; S.view = 'resumen' }
     ui.signup = null; ui.btab = 'marcas'; save(); render(); toTop();
@@ -1672,7 +1523,6 @@ const acts = {
   forgot(v) { ui.err = ''; ui.signup = { kind: 'forgot', role: v }; render(); toTop() },
   openReset() { ui.err = ''; ui.signup = Object.assign({}, ui.signup, { kind: 'reset' }); render(); toTop() },
   tnLogin() { ui.err = ''; ui.signup = { kind: 'tn' }; render(); toTop() },
-  adminLogin() { ui.err = ''; ui.signup = { kind: 'admin' }; render(); toTop() },
   pub(v) { ui.err = ''; ui.pub = { kind: v }; render(); toTop() },
   closePub() { ui.err = ''; ui.pub = null; render(); toTop() },
   arrepentir(v) { const [id, code] = v.split('|'); ui.err = ''; ui.pub = { kind: 'arrepentimiento', coupon: code, store: store(id).name }; render(); toTop() },
@@ -1795,14 +1645,6 @@ const forms = {
     const f = v.coupon ? findCanje({ coupon: v.coupon, email: v.email, dni: v.dni }) : null;
     S.requests.unshift({ code, ...v, store: v.store || f?.s.name || '', date: TODAY, status: 'open' });
     ui.err = ''; ui.pub = { kind: 'arrOk', code, email: v.email }; save(); render(); toTop();
-  },
-  adminLogin(d) {
-    if (norm(d.email) !== ADMIN.email || d.pass !== ADMIN.pass) return fail('Email o clave incorrectos.');
-    ui.err = ''; ui.signup = { kind: 'admin', step: 'code', email: ADMIN.email, code: String(Math.floor(100000 + Math.random() * 900000)) }; render(); toTop();
-  },
-  adminCode(d) {
-    if (d.code.trim() !== ui.signup.code) return fail('El código no coincide.');
-    ui.err = ''; ui.signup = null; ui.admin = {}; S.session = { type: 'admin', email: ADMIN.email }; S.aview = 'tiendas'; save(); render(); toTop();
   },
   billing(d) {
     const s = store(ui.admin.store);
