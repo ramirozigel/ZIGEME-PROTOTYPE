@@ -287,6 +287,23 @@ button.li { cursor: pointer } button.li:hover { background: var(--sunk) }
 .mail .mfoot { font-size: .78rem; color: #74789a }
 .tn-screen { border: 1px solid var(--line); border-radius: 16px; padding: 18px; display: grid; gap: 12px; background: var(--surface) }
 .tn-screen .tn-logo { font-weight: 800; color: #2c3ef3; font-size: 1.05rem }
+.soporte-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: #22264b; color: #fff; padding: 8px 14px; font-size: 0.85rem }
+.soporte-bar .btn { background: var(--sun); color: #22264b; border-color: var(--sun); padding: 6px 12px; font-size: 0.8rem }
+.suspendida { background: #fde7e2; color: #a8361f; padding: 10px 14px; font-size: 0.85rem }
+.pimg { width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; background: var(--sun-soft); display: grid; place-items: center; color: var(--ink); font-weight: 700; font-size: .8rem; text-align: center; padding: 8px }
+.pimg svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.6 }
+.prods { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)) }
+.prod { display: grid; gap: 6px; align-content: start; padding: 10px; border: 1px solid var(--line); border-radius: 16px; text-align: left; background: transparent; color: inherit; font: inherit; cursor: pointer }
+.prod:disabled { opacity: .5; cursor: not-allowed }
+.prod .pimg { aspect-ratio: 1 }
+.prod b { font-size: .9rem; line-height: 1.2 }
+.help-links a, .lnk { color: inherit; text-decoration: underline; cursor: pointer; background: none; border: 0; padding: 0; font: inherit }
+.arrcode { font-family: "Courier New", monospace; font-size: 1.5rem; font-weight: 800; letter-spacing: .12em; background: var(--sun); color: #22264b; border-radius: 12px; padding: 12px; text-align: center }
+.chip.bad { color: var(--bad) }
+.adm-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); background: transparent; border-left: 0; border-right: 0; border-top: 0; width: 100%; text-align: left; font: inherit; color: inherit }
+button.adm-row { cursor: pointer } button.adm-row:hover { background: var(--sunk) }
+.adm-row:last-child { border-bottom: 0 }
+.adm-row .s { font-size: .8rem; color: var(--muted) }
 .linkbtn { background: none; border: 0; padding: 0; font: inherit; font-size: .85rem; color: var(--ink); text-decoration: underline; cursor: pointer; justify-self: start; align-self: flex-start }
 </style>
 </head>
@@ -297,7 +314,7 @@ button.li { cursor: pointer } button.li:hover { background: var(--sunk) }
 <script>
 /* ================= Datos simulados ================= */
 const TODAY = '2026-12-02';
-const KEY = 'zigeme-ejemplos-v5';
+const KEY = 'zigeme-ejemplos-v6';
 const GEN_RATE = 1000; // puntos ZIGEME: 1 cada $ 1.000 en compras online
 
 function seed() {
@@ -310,8 +327,20 @@ function seed() {
   ];
   return {
     session: null, view: 'resumen', brandId: null,
+    requests: [
+      { code: 'ARR-7K3QF2', name: 'Sofía Martínez', email: 'sofi.martinez@gmail.com', dni: '30123456', coupon: 'TIFO-ENV7Q2', store: 'TIFOX', detail: 'Lo canjeé sin querer, prefiero guardar los puntos.', date: '2026-12-01', status: 'open' },
+      { code: 'ARR-M9P4TX', name: 'Pedro López', email: 'plopez@gmail.com', dni: '', coupon: 'ABCD-1234', store: 'Morph', detail: '', date: '2026-11-30', status: 'open' },
+    ],
+    audit: [
+      { date: '2026-12-01 18:42', admin: 'admin@zigeme.com.ar', action: 'Cambió el pago', target: 'Morph', detail: 'Debe · paga por transferencia' },
+      { date: '2026-11-29 10:05', admin: 'admin@zigeme.com.ar', action: 'Entró como la tienda', target: 'TIFOX', detail: 'Solo lectura, 1 hora' },
+    ],
     companies: [
       { id: 'c1', name: 'Empresa Demo SRL', email: 'admin@lupegroup.com.ar', pass: 'demo1234', storeIds: ['s1', 's4'] },
+      { id: 'c2', name: 'Morph (empresa de ejemplo)', email: 'morph@ejemplo.com', pass: 'demo1234', storeIds: ['s2'] },
+      { id: 'c3', name: 'TiendaVGO (empresa de ejemplo)', email: 'vgo@ejemplo.com', pass: 'demo1234', storeIds: ['s3'] },
+      { id: 'c4', name: 'Bensimon (empresa de ejemplo)', email: 'bensimon@ejemplo.com', pass: 'demo1234', storeIds: ['s5'] },
+      { id: 'c5', name: 'Playmobil (empresa de ejemplo)', email: 'playmobil@ejemplo.com', pass: 'demo1234', storeIds: ['s6'] },
     ],
     buyers: [
       { dni: '30123456', name: 'Sofía Martínez', email: 'sofi.martinez@gmail.com', pass: 'demo1234', birth: '1983-12-09' },
@@ -326,7 +355,7 @@ function seed() {
         rewards: [
           { id: 'r1', type: 'cupon', name: '10% off en tu próxima compra', cost: 800, stock: null, active: true },
           { id: 'r2', type: 'envio', name: 'Envío gratis', cost: 500, stock: null, active: true },
-          { id: 'r3', type: 'producto', name: 'Par de medias antideslizantes', cost: 1800, stock: 12, active: true },
+          { id: 'r3', type: 'producto', name: 'Par de medias antideslizantes de regalo', cost: 1800, stock: null, active: true, productId: 'p13', productName: 'Medias antideslizantes Pro', productPrice: 18000, validDays: 30 },
           { id: 'r4', type: 'cupon', name: '$ 5.000 de descuento', cost: 2500, stock: null, active: true },
         ],
         raffles: [
@@ -340,13 +369,19 @@ function seed() {
           { t: 'sorteo', email: 'carlaruiz@gmail.com', name: 'Carla Ruiz', pts: -300, detail: '3 chances en Sorteo de fin de año', date: '2026-11-30' },
           { t: 'compra', email: 'sofi.martinez@gmail.com', name: 'Sofía Martínez', pts: 190, detail: 'Carga manual · $ 19.000 (local)', manual: true, date: '2026-11-26' },
           { t: 'compra', email: 'sofi.martinez@gmail.com', name: 'Sofía Martínez', pts: 456, detail: 'Orden #1039 · $ 38.000', gen: 38, date: '2026-11-29' },
+          { t: 'canje', email: 'sofi.martinez@gmail.com', name: 'Sofía Martínez', pts: -500, detail: 'Envío gratis', date: '2026-11-28' },
           { t: 'canje', email: 'sofi.martinez@gmail.com', name: 'Sofía Martínez', pts: -800, detail: '10% off en tu próxima compra', date: '2026-11-15' },
         ],
+        billing: { status: 'al_dia', paidUntil: '2026-12-31', note: 'Paga con Mercado Pago' },
         stamps: { active: true, min: 40000, needed: 6, title: '20% off en tu próxima compra', type: 'percentage', value: 20, validDays: 30 },
         stampStats: { given: 26, cards: 2, used: 1 },
-        coupons: [{ code: 'TIFO-8QK3TA', email: 'sofi.martinez@gmail.com', reward: '10% off en tu próxima compra', date: '2026-11-15', used: true }],
+        coupons: [
+          { code: 'TIFO-ENV7Q2', email: 'sofi.martinez@gmail.com', reward: 'Envío gratis', cost: 50, date: '2026-11-28', used: false },
+          { code: 'TIFO-8QK3TA', email: 'sofi.martinez@gmail.com', reward: '10% off en tu próxima compra', cost: 80, date: '2026-11-15', used: true },
+        ],
       }),
       mkStore('s4', 'Elite Sport', 'tiendanube', 'elitesport.com.ar', '#0b3d91', '2026-11-25', {
+        billing: { status: 'prueba', paidUntil: '', note: 'Prueba gratis hasta el 25/12' },
         category: 'Deportes', blurb: 'Guantes de arquero y accesorios.',
         customers: [{ dni: null, name: 'Martín Gómez', email: 'mgomez@hotmail.com', points: 350, lifetime: 350, orders: 1, spent: 15000, first: '2026-11-28', last: '2026-11-28' }],
         activity: [{ t: 'compra', email: 'mgomez@hotmail.com', name: 'Martín Gómez', pts: 350, detail: 'Orden #1001 · $ 15.000 + bienvenida', date: '2026-11-28' }],
@@ -354,21 +389,22 @@ function seed() {
       mkStore('s2', 'Morph', 'tiendanube', 'morph.com.ar', '#6b5a48', '2026-10-02', {
         logo: 'data:image/png;base64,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Sx3YWbLBhpCjR//Pzp074+Li3CeyAADnzp0rLS0VIsaOqkkI8fNAkiTs7JR7nWf/pRRC6I/q6pwrV15//fV3332X8DAxzaK0tNRgMDAMw/OQcaM8COHYsWOnTp0aGxvrnkYym8379u0zm83dFjeSJHny5EmaprVaLUnCCxcuIISUSqVCofjx2jUCALlc7ieXb9y4sdsn22az7dy58+7duwKcPxAfH3/v3j21Wo0niGbMmKHVamUy2fz58997771BgwaRJDlv3nwCIeBW3s4wzL179w4cOMCdsegJ/v7+WNPjRwXP6kAACABu3ryJy3QZhiksLEQISSRkv6ZUWXl5WlranDlz4uLiyG7R21oAXAvQq98DIUxJSVm6dGlISAiEMDk5WSaTSaUS7HZwM2dHjhzBpUg9aamIiAg2ARGh0xGdVTHDhg/nvVVEUfSZM2eEVN/jSykUCja7oVKp8E5xAACVSqVWq7vMgne9VYZhHj16tGLFClx6L1BLsfLken7scU8XZfxjho+maZvNho090wmcce74zDBSYewkCKKtvZ31G1wmjBFCkZGRkZGR+GT3hDL28HJycjIyMmw2mzufWKXFjiI7ycNfKIxhsVi//fbb7du3C195hu0Om9xyMWrc22BDPAAIm81+/fr1tLS00tJS75Y9enS831GK/+49KnYGACQlJR05cgRPAHPraNkSv54yOjTDOByO77//PjExsaWlpdshx3GD59W0yOmkDAbDoUOHDh48aLVavQi+eAp+2AIbhJDdbjcajceOHUtPT/doyeSLGvF1Xx3A+csOmHvBk0C5FxcXL1myBBelCPTHcFFbVVVVenr62bNneRLNVqvVbrN1m4ngSVLU1NRkZmaeOHECR7h9j2PcDjIQkiaT6fHjx+fPn798+XJxcbEX8a/wZaV9D/18Rik8e/pcr6+urqZpur29Xa/X4wy1yWTS6/W4aMloNOr1+traWk81LR6w6upqrJBu3749atQoXHIJISS6lr6w0WJJScnVq1cPHz5cVlbWa8yI3Kx2RUUFToKrVKrw8HAXy9jc3Lxly5bMzEy8prkvmfHfy8oePnzINoLTLiaTqbGx8ddffy0pLi4qLmaXOHvhflzNza2rr+9VAgEBATgt3F+0VF5e3v/+6192u91msxUUFEyePNlqtVqt1qysrBs3blAURdP0qVOnfvjhB1wUy8ILeu3fv//YsWNWq9Vut9+6dSs4OFipVJIQMgjV19cXFRUVFhbm5ubW1ta2tbVhf9nTwWhpaVm5cuWTJ09w0DR16tQdO3aEhoayuwyo1eq9e/e2trZmZ2d7l+XqyFjSdG5u7qZNm/ATwp1voCgKlz73xcw5nc6Dhw4VFBTw8B5PZwUHB+PF7P88pbCUMYHYJ4NVRRaLxWKx4OMmk8lsNrPrS/l3m+DPV9XV1eHfbt++PSMjQyqVYrnb7XaHw2Gz2bAEXQp/PRpso9GI520AAKdOndLr9cePH9dqtSRJ4i4MGDDg0KFDZrM5Ly/PO0WFbY3D4bBYLCylevK3vCMWQsjhcPSqSvFt9N1F+2s3A+rJReD51qP8OG7BarU2NjbW1tbijRWMRqPZbGZnErt1jDz1nbF3XFBQkJycjEui2TBw8ODBaWlp7mX1f4MkfQ6f5NDFLcs8c0ouX758/fp1mqbYkQYAREZGbt682etQ3AvT358hUoroSY11qxgsFsuXX37pMoUnk8mWLl36zjvveJ0w7CeU8okiFCnlKtVex/7x48fZ2Ze5eSyc8k5ISPDOcPSTDJOvbkOklMdyp2k6MzPTYrFw86IymWzRokVvv/22kL2sXm6IlPLGTb59+/Yvv/zikghVKZVr1qzhVgKKlBIhFA6HY/fu3WazuYtNhHDSpEmhoaGilhLhMSiKun//Pl4RylVUWq122bJlPll7I1LqlYPVaj137pxLXl4qla5cubKnPTxESongg9PpPHv2bEVFBbtCEHMrJCSE3ZRXpJQID0DTtMFgOHbsGLf0G+9ZOmfOHO7qCZFSrzg84AHDMFlZWS7b4UEI342LGz16dL+tZxIp9TeyqbslA/wJhWfPnrnP8KvU6k8++UTIrmUipUR0Y/527tzZ1NTURaYQxsfHszXsIqVEeIaSkpL8/HyXXZDUavX777//ajrpIqX6ZCjxdpoXL17kViMhhORy+YoVK/z9/f/m92OJlHqxwZYq5OfnFxcVcTfehBCOHj16ypQp3u3wLlLqVSeWwWDYl5HBrcnEG94nJCTI5fJXLfQTKeUDUBSVn5/vsnYFABAdHd3fNtIUKfXCoLm5+cqVKy7bKw7SaD766KNXbcpPpJTPFNXRo0dbWlq6+O8Qrly5csiQIa+UovKSUq9sargnOJ3OsrKyrKwsl/e9aDSaqVOn8mcTXjLCeUypbqNiLwryuYvQ+4NwO++ny+oddq8LIaBp+sSJE3hPGLZZqVQye/Zs7oZEAl9l1vfuuIwa/1V6ere0wCQI95xuQtyhQ4fycRBC93cAy+VyrVbr0fJICKFSqZRI/txcBSEUFBQUERHh3U5UfQTuFEJ/7nxMkqRWq8WrDgU20tTUVFVV1XUBFoiJiZk5c+b9+/fxgEEI3atfFArFkCFDfPJCB7wDVtcdjqFGoxk2bBhP+3hHl6CgIBeFije35S9VHTx4cJdtQtzlxb/FDJ5sV6vV3IyLzWZrbm6madqjbTOCgoJeUyhA590ghMxmc1tbm29flSEQUqk0ODiY2ymKopqbmz19TgYMGODyBmK8nN9kMnV2nPDz88evGMVgGMZsNre2tvpEXQEAQkJCuDOMeGPmbvercfkhhNBl31GKohobG/lfouHn54ffINyxuEP0ikSIEZ8IkVIiREqJECFSSkR/wf8Dz683wlT8cYYAAAAASUVORK5CYII=',
         category: 'Deco y hogar', blurb: 'Muebles y artículos para el hogar.',
+        billing: { status: 'debe', paidUntil: '2026-11-15', note: 'Paga por transferencia el día 10' },
         stamps: { active: true, min: 30000, needed: 5, title: 'Envío gratis en tu próxima compra', type: 'shipping', value: null, validDays: 30 },
         stampStats: { given: 5, cards: 0, used: 0 },
         customers: [{ dni: '30123456', name: 'Sofía Martínez', email: 'sofi.martinez@gmail.com', points: 640, lifetime: 640, orders: 2, spent: 44000, first: '2026-09-18', last: '2026-11-20', stamps: 5 }],
         rewards: [
           { id: 'r1', type: 'cupon', name: '15% off en muebles', cost: 600, stock: null, active: true },
-          { id: 'r2', type: 'producto', name: 'Lámpara de mesa', cost: 1500, stock: 5, active: true },
+          { id: 'r2', type: 'producto', name: 'Lámpara de mesa de regalo', cost: 1500, stock: null, active: true, productId: 'p22', productName: 'Lámpara de mesa Nórdica', productPrice: 15000, validDays: 30 },
         ],
         raffles: [{ id: 'f1', name: 'Sorteo silla de diseño', prize: 'Una silla de diseño a elección', minPoints: 500, cost: 50, ends: '2026-12-15', entries: [], winner: null }],
         activity: [{ t: 'compra', email: 'sofi.martinez@gmail.com', name: 'Sofía Martínez', pts: 220, detail: 'Orden #5512 · $ 22.000', gen: 22, date: '2026-11-20' }],
       }),
-      mkStore('s3', 'TiendaVGO', 'tiendanube', 'tiendavgo.com.ar', '#9a6a4a', '2026-09-14', { category: 'Deco y hogar', blurb: 'Portarretratos, álbumes y decoración.',
+      mkStore('s3', 'TiendaVGO', 'tiendanube', 'tiendavgo.com.ar', '#9a6a4a', '2026-09-14', { billing: { status: 'al_dia', paidUntil: '2026-11-30', note: '' }, category: 'Deco y hogar', blurb: 'Portarretratos, álbumes y decoración.',
         raffles: [{ id: 'f1', name: 'Sorteo de verano', prize: 'Gift card de $ 60.000', minPoints: 800, cost: 0, ends: '2026-12-28', entries: [], winner: null }] }),
-      mkStore('s5', 'Bensimon', 'tiendanube', 'bensimon.com.ar', '#2b2b2b', '2026-11-03', { category: 'Indumentaria', blurb: 'Indumentaria, calzado, accesorios y perfumes.', rules: { pesosPorPunto: 80, bonoBienvenida: 300, vencimientoMeses: 12, puntosCumple: 1000 },
-        rewards: [{ id: 'r1', type: 'producto', name: 'Gift card de $ 20.000', cost: 900, stock: 30, active: true }, { id: 'r2', type: 'cupon', name: '20% off', cost: 1500, stock: null, active: true }] }),
-      mkStore('s6', 'Playmobil', 'tiendanube', 'tiendaplaymobil.com', '#0a5bb5', '2026-10-20', { category: 'Infantil', blurb: 'Juguetes y sets para chicos.', rules: { pesosPorPunto: 150, bonoBienvenida: 400, vencimientoMeses: 12, puntosCumple: 600 },
+      mkStore('s5', 'Bensimon', 'tiendanube', 'bensimon.com.ar', '#2b2b2b', '2026-11-03', { billing: { status: 'sin_cargo', paidUntil: '', note: 'Tienda piloto' }, category: 'Indumentaria', blurb: 'Indumentaria, calzado, accesorios y perfumes.', rules: { pesosPorPunto: 80, bonoBienvenida: 300, vencimientoMeses: 12, puntosCumple: 1000 },
+        rewards: [{ id: 'r1', type: 'cupon', name: '$ 20.000 de descuento', cost: 900, stock: 30, active: true }, { id: 'r2', type: 'cupon', name: '20% off', cost: 1500, stock: null, active: true }] }),
+      mkStore('s6', 'Playmobil', 'tiendanube', 'tiendaplaymobil.com', '#0a5bb5', '2026-10-20', { billing: { status: 'al_dia', paidUntil: '2027-01-10', note: '' }, category: 'Infantil', blurb: 'Juguetes y sets para chicos.', rules: { pesosPorPunto: 150, bonoBienvenida: 400, vencimientoMeses: 12, puntosCumple: 600 },
         rewards: [{ id: 'r1', type: 'cupon', name: '10% off en sets', cost: 900, stock: null, active: true }, { id: 'r2', type: 'envio', name: 'Envío gratis', cost: 500, stock: null, active: true }],
         raffles: [{ id: 'f1', name: 'Sorteo Día del Niño', prize: 'Un set grande a elección', minPoints: 600, cost: 0, ends: '2026-12-24', entries: [], winner: null }] }),
     ],
@@ -376,6 +412,16 @@ function seed() {
 }
 
 const PESOS_POR_PUNTO = 1000; // tasa única de la red: 1 punto cada $ 1.000 (tienda y ZIGEME)
+// Catálogo simulado de cada tienda (en la real se trae de Tienda Nube con el permiso read_products).
+const CATALOGS = {
+  s1: [{ id: 'p11', name: 'Medias antideslizantes Classic', price: 9500, inStock: true }, { id: 'p12', name: 'Pack x3 medias deportivas', price: 24000, inStock: true }, { id: 'p13', name: 'Medias antideslizantes Pro', price: 18000, inStock: true }, { id: 'p14', name: 'Canilleras infantiles', price: 15500, inStock: false }, { id: 'p15', name: 'Bolso deportivo', price: 38000, inStock: true }, { id: 'p16', name: 'Muñequeras x2', price: 6000, inStock: true }],
+  s2: [{ id: 'p21', name: 'Silla de diseño Eames', price: 120000, inStock: true }, { id: 'p22', name: 'Lámpara de mesa Nórdica', price: 15000, inStock: true }, { id: 'p23', name: 'Almohadón de lino', price: 11000, inStock: true }, { id: 'p24', name: 'Espejo redondo', price: 46000, inStock: false }],
+  s4: [{ id: 'p41', name: 'Guantes de arquero Junior', price: 28000, inStock: true }, { id: 'p42', name: 'Guantes de arquero Pro', price: 62000, inStock: true }, { id: 'p43', name: 'Bolso para guantes', price: 14000, inStock: true }],
+};
+const BILLING = { prueba: 'Período de prueba', al_dia: 'Al día', debe: 'Debe', sin_cargo: 'Sin cargo' };
+const ADMIN = { email: 'admin@zigeme.com.ar', pass: 'zigeme-admin-26' };
+const SOPORTE = 'soporte@zigeme.com.ar';
+const DIAS_ARREPENTIMIENTO = 10;
 function mkStore(id, name, platform, domain, color, connectedAt, extra) {
   return toNetworkRate(Object.assign({
     id, name, platform, domain, color, connected: true, connectedAt, category: 'Otros', blurb: '',
@@ -392,6 +438,8 @@ function mkStore(id, name, platform, domain, color, connectedAt, extra) {
     raffles: [], customers: [], activity: [], coupons: [],
     stamps: { active: false, min: 0, needed: 6, title: '', type: 'percentage', value: null, validDays: 30 }, stampStats: { given: 0, cards: 0, used: 0 },
     welcome: { active: true, pct: 10, code: 'ZIGEME10-' + name.replace(/[^A-Za-z]/g, '').slice(0, 5).toUpperCase() },
+    billing: { status: 'prueba', paidUntil: '', note: '' }, suspended: null,
+    catalog: CATALOGS[id] || [{ id: id + '-1', name: 'Producto destacado', price: 12000, inStock: true }, { id: id + '-2', name: 'Kit de regalo', price: 9000, inStock: true }],
   }, extra));
 }
 // Los datos de ejemplo estaban pensados a 1 punto cada $ 100: se pasan a la tasa de la red (÷10).
@@ -524,6 +572,8 @@ const IC = {
   ticket: '<path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v2h18v-2a2 2 0 0 1 0-4 2 2 0 0 1 0-4V6H3z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .7 3.2 2.3 3.7 5"/>',
   wallet: '<rect x="3" y="6" width="18" height="14" rx="2.5"/><path d="M3 10h18M16 15h2"/>',
+  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
 };
 const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 
@@ -531,8 +581,10 @@ function render() {
   const app = document.getElementById('app');
   const sess = S.session;
   let view, tabs = '', sunny = false;
-  if (!sess) { view = viewAuth(); sunny = !ui.signup }
+  if (ui.pub) { view = viewPub(); sunny = false }
+  else if (!sess) { view = viewAuth(); sunny = !ui.signup }
   else if (sess.type === 'seller') { view = viewSeller(); tabs = sellerTabbar() }
+  else if (sess.type === 'admin') { view = viewAdmin(); tabs = adminTabbar() }
   else { view = viewBuyer(); tabs = buyerTabbar(); sunny = !S.brandId && (!ui.btab || ui.btab === 'marcas') }
   app.innerHTML = `
   <div class="stage">
@@ -547,11 +599,13 @@ function render() {
           <li>Cliente demo: DNI 30123456, clave demo1234.</li>
           <li>Empresa demo: admin@lupegroup.com.ar, clave demo1234.</li>
           <li>Probá la pestaña Tarjetas y agregá una a la wallet.</li>
+          <li>Administrador: ${ADMIN.email}, clave ${ADMIN.pass} (y el código que llega por email).</li>
           <li>Nuevo: la tarjeta de sellos de Morph ya está completa para canjear. En el comercio, probá “Entrar con mi Tienda Nube” y “¿Olvidaste tu clave?”.</li>
         </ul>
       </div>
       <div class="acts">
         <button class="btn sm pri" data-act="demoSwitch" data-v="${sess?.type === 'buyer' ? 'seller' : 'buyer'}">${sess?.type === 'buyer' ? 'Ver como comercio' : 'Ver como cliente'}</button>
+        ${sess?.type === 'admin' ? '' : '<button class="btn sm" data-act="demoSwitch" data-v="admin">Ver como administrador</button>'}
         <button class="btn sm" data-act="assumptions">Supuestos</button>
         ${sess ? '<button class="btn sm ghost" data-act="logout">Salir</button>' : ''}
       </div>
@@ -657,6 +711,7 @@ function viewAuth() {
   else if (su?.kind === 'verify') box = viewVerify();
   else if (su?.kind === 'forgot' || su?.kind === 'forgotSent' || su?.kind === 'reset') box = viewForgot();
   else if (su?.kind === 'tn') box = viewTnLogin();
+  else if (su?.kind === 'admin') box = viewAdminLogin();
   else box = `
     <div class="tabs" role="tablist">
       <button class="${ui.authTab === 'cliente' ? 'on' : ''}" data-act="authTab" data-v="cliente">Soy cliente</button>
@@ -683,10 +738,12 @@ function viewAuth() {
       </form>
       <p class="small muted">¿Primera vez? <button class="btn sm" data-act="startSignup" data-v="cliente">Crear cuenta con DNI</button></p>
     `}
-    <p class="small muted">Los datos de ejemplo ya están cargados. La clave de las cuentas demo es <span class="code">demo1234</span>.</p>`;
+    <p class="small muted">Los datos de ejemplo ya están cargados. La clave de las cuentas demo es <span class="code">demo1234</span>.</p>
+    ${helpLinks()}
+    <p class="small muted"><button class="linkbtn" data-act="adminLogin">Soy administrador de ZIGEME</button></p>`;
   return `
   <main class="auth wrap">
-    ${su ? appbar({ tienda: 'Alta de comercio', verify: 'Verificar email', forgot: 'Recuperar clave', forgotSent: 'Recuperar clave', reset: 'Clave nueva', tn: 'Entrar con Tienda Nube' }[su.kind] || 'Crear cuenta', 'cancelSignup') : `<section class="auth-intro">
+    ${su ? appbar({ tienda: 'Alta de comercio', verify: 'Verificar email', forgot: 'Recuperar clave', forgotSent: 'Recuperar clave', reset: 'Clave nueva', tn: 'Entrar con Tienda Nube', admin: 'Administrador' }[su.kind] || 'Crear cuenta', 'cancelSignup') : `<section class="auth-intro">
       <div class="logo" style="color:#22264b;font-size:3rem;gap:12px;letter-spacing:-0.01em;line-height:1"><span class="logo-dot" style="background:#22264b;color:#ffcf3f;width:52px;height:52px;font-size:1.5rem">Z</span>ZIGEME</div>
       <h1>Una tarjeta, todas tus marcas.</h1>
       <p class="muted" style="font-size:1.05rem">Sumá puntos en cada marca adherida y canjealos por descuentos y sorteos.</p>
@@ -775,6 +832,55 @@ function mailReset(to) {
     <div class="mbody"><span class="mlogo">ZIGEME</span><span>Pediste cambiar tu clave. Tocá el botón para elegir una nueva:</span><button class="mbtn" data-act="openReset">Elegir clave nueva</button><span class="mfoot">El link vence en 1 hora y sirve una sola vez. Si no lo pediste, ignorá este mensaje: tu clave sigue siendo la misma.</span></div></div>`;
 }
 
+function helpLinks() {
+  return `<p class="small muted help-links"><button class="lnk" data-act="pub" data-v="ayuda">Ayuda / Soporte</button> · <button class="lnk" data-act="pub" data-v="arrepentimiento">Botón de arrepentimiento</button> · <span>Privacidad</span> · <span>Términos</span></p>`;
+}
+function helpCard(quien) {
+  return `<div class="card"><h3>¿Necesitás ayuda?</h3>
+    <p class="small muted">${quien === 'comercio' ? 'Consultas sobre tu tienda, cupones o puntos de tus clientes' : 'Consultas sobre tus puntos, cupones o tu cuenta'}: escribinos a <b>${SOPORTE}</b>.</p>
+    <div class="acts" style="justify-content:start"><button class="btn sm pri" data-act="mailSoporte">Escribir a soporte</button><button class="btn sm" data-act="pub" data-v="ayuda">Ver ayuda</button>${quien === 'cliente' ? '<button class="btn sm" data-act="pub" data-v="arrepentimiento">Botón de arrepentimiento</button>' : ''}</div></div>`;
+}
+// Páginas públicas (sin login): Ayuda y Botón de arrepentimiento (Res. 424/2020).
+function viewPub() {
+  const pg = ui.pub, err = ui.err ? `<p class="err">${esc(ui.err)}</p>` : '';
+  if (pg.kind === 'ayuda') return `${appbar('Ayuda', 'closePub')}<main class="buyer wrap">
+    <h2>¿Necesitás ayuda?</h2>
+    <div class="card"><p>Escribinos a <b>${SOPORTE}</b> y te respondemos por email lo antes posible.</p>
+      <p class="small muted">Contanos tu nombre, tu DNI o el email con el que te registraste y, si es sobre un canje, el código del cupón.</p>
+      <div><button class="btn pri" data-act="mailSoporte">Escribir a soporte</button></div></div>
+    <div class="stack" style="gap:8px"><h3>¿Te arrepentiste de un canje?</h3>
+      <p class="small">Tenés ${DIAS_ARREPENTIMIENTO} días corridos desde el canje para pedir que lo anulemos. Si el cupón no se usó, lo anulamos y te devolvemos los puntos.</p>
+      <div><button class="btn" data-act="pub" data-v="arrepentimiento">Botón de arrepentimiento</button></div></div>
+    <div class="stack" style="gap:8px"><h3>¿Tenés una tienda adherida?</h3><p class="small">Escribinos al mismo email desde la cuenta con la que instalaste ZIGEME y contanos el nombre de tu tienda.</p></div>
+    <div class="stack" style="gap:8px"><h3>Preguntas rápidas</h3><ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px">
+      <li><b>No me sumaron puntos de una compra.</b> Revisá que hayas comprado con el mismo email o DNI de tu cuenta ZIGEME. Si igual no aparecen, escribinos con el número de orden.</li>
+      <li><b>¿Quiero devolver un producto que compré en una tienda?</b> Eso se pide en la tienda donde compraste: cada tienda online tiene su propio botón de arrepentimiento.</li>
+      <li><b>Olvidé mi clave.</b> En la pantalla de entrada tocá “¿Olvidaste tu clave?”.</li></ul></div>
+  </main>`;
+  if (pg.kind === 'arrOk') return `${appbar('Botón de arrepentimiento', 'closePub')}<main class="buyer wrap">
+    <h2>Recibimos tu pedido</h2><p>Tu código de seguimiento es:</p><div class="arrcode">${esc(pg.code)}</div>
+    <div class="card"><p class="small">Te lo mandamos también a <b>${esc(pg.email)}</b>. Revisamos el canje y te respondemos por email. Si el cupón no se usó, lo anulamos y te devolvemos los puntos.</p>
+    <p class="small muted">Consultas: ${SOPORTE}, indicando el código.</p></div>
+    <div><button class="btn pri" data-act="closePub">Volver a ZIGEME</button></div></main>`;
+  const b = buyer(), v = pg.v || {};
+  return `${appbar('Botón de arrepentimiento', 'closePub')}<main class="buyer wrap">
+    <h2>Botón de arrepentimiento</h2>
+    <p class="small">Si canjeaste puntos por un cupón y te arrepentiste, podés pedir que lo anulemos dentro de los <b>${DIAS_ARREPENTIMIENTO} días corridos</b> desde el canje. No hace falta entrar a tu cuenta.</p>
+    <p class="small muted">Si el cupón todavía no se usó, lo anulamos y te devolvemos los puntos. Si querés devolver un producto que compraste en una tienda, pedilo en el botón de arrepentimiento de esa tienda.</p>
+    <form class="card stack" data-form="arrepentimiento">
+      <label class="f">Nombre y apellido<input id="ar-n" name="name" required maxlength="120" value="${esc(v.name ?? b?.name ?? '')}"></label>
+      <label class="f">Email <span class="h">Te mandamos ahí el código de seguimiento</span><input id="ar-e" name="email" type="email" required value="${esc(v.email ?? b?.email ?? '')}"></label>
+      <label class="f">DNI<input id="ar-d" name="dni" inputmode="numeric" value="${esc(v.dni ?? b?.dni ?? '')}"></label>
+      <label class="f">Código del cupón <span class="h">Lo ves en Mis cupones de cada marca</span><input id="ar-c" name="coupon" value="${esc(v.coupon ?? pg.coupon ?? '')}" style="text-transform:uppercase"></label>
+      <label class="f">Tienda<input id="ar-t" name="store" value="${esc(v.store ?? pg.store ?? '')}"></label>
+      <label class="f">Comentario (opcional)<textarea id="ar-x" name="detail" maxlength="2000" style="border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;min-height:80px;font:inherit;color:inherit">${esc(v.detail || '')}</textarea></label>
+      ${err}
+      <button class="btn pri">Pedir la anulación</button>
+    </form>
+    <p class="small muted">¿Otra consulta? Escribinos a ${SOPORTE}.</p>
+  </main>`;
+}
+
 function viewForgot() {
   const su = ui.signup, err = ui.err ? `<p class="err">${esc(ui.err)}</p>` : '';
   if (su.kind === 'forgotSent') return `<h2>Revisá tu email</h2>
@@ -796,6 +902,19 @@ function viewForgot() {
       <label class="f">${tienda ? 'Email de la empresa' : 'DNI o email'}<input id="fg-id" name="id" ${tienda ? 'type="email"' : ''} required autocomplete="username" value="${tienda ? 'admin@lupegroup.com.ar' : '30123456'}"></label>
       ${err}
       <button class="btn pri">Mandarme el link</button>
+    </form>`;
+}
+
+function viewAdminLogin() {
+  const su = ui.signup, err = ui.err ? `<p class="err">${esc(ui.err)}</p>` : '';
+  if (su.step === 'code') return `<h2>Revisá tu email</h2><p class="muted small">Te mandamos un código de 6 números. Vence en 10 minutos.</p>
+    <span class="eyebrow">Así llega el email (simulado)</span>${mailCode(su.email, su.code).replace('Tu código para verificar tu email es:', 'Tu código para entrar al panel de administrador es:').replace('Vence en 15 minutos. Si no te registraste en ZIGEME, ignorá este mensaje.', 'Vence en 10 minutos. Si no fuiste vos, avisá enseguida.')}
+    <form class="stack" data-form="adminCode"><label class="f">Código<input id="ad-code" name="code" inputmode="numeric" maxlength="6" required></label>${err}<button class="btn pri">Entrar al panel</button></form>`;
+  return `<h2>Panel de administrador</h2><p class="muted small">Entrá con tu email y tu clave. Después te mandamos un código por email.</p>
+    <form class="stack" data-form="adminLogin">
+      <label class="f">Email<input id="ad-email" name="email" type="email" required value="${ADMIN.email}"></label>
+      <label class="f">Clave<input id="ad-pass" name="pass" type="password" required value="${ADMIN.pass}"></label>
+      ${err}<button class="btn pri">Seguir</button>
     </form>`;
 }
 
@@ -822,9 +941,11 @@ function viewSeller() {
   const co = company(), st = curStore();
   if (ui.signup?.addMode) return `${appbar('Agregar tienda', 'cancelSignup')}<main class="auth wrap"><p class="muted small">Cada tienda tiene su propio programa: reglas, canjes, niveles y sorteos.</p><section class="stack">${viewSellerSignup()}</section></main>`;
   const v = { resumen: sResumen, reglas: sReglas, canjes: sCanjes, niveles: sNiveles, sorteos: sSorteos, clientes: sClientes, tienda: sTienda }[S.view] || sResumen;
-  const top = `<header class="appbar" style="flex-wrap:wrap"><span class="logo-dot">Z</span><select id="store-switch" data-change="switchStore" aria-label="Tienda" style="flex:1;font-weight:700">${co.storeIds.map(id => { const s = store(id); return `<option value="${id}" ${id === st.id ? 'selected' : ''}>${esc(s.name)} · ${PLAT[s.platform].name}</option>` }).join('')}</select><button class="avatar" data-act="nav" data-v="tienda" aria-label="Tienda y vinculación" title="Marcas de ejemplo">${svg('store').replace('<svg', '<svg style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8"')}</button></header>`;
+  const top = `<header class="appbar" style="flex-wrap:wrap"><span class="logo-dot">Z</span><select id="store-switch" data-change="switchStore" aria-label="Tienda" style="flex:1;font-weight:700">${co.storeIds.map(id => { const s = store(id); return `<option value="${id}" ${id === st.id ? 'selected' : ''}>${esc(s.name)} · ${PLAT[s.platform].name}${s.suspended ? ' (suspendida)' : ''}</option>` }).join('')}</select><button class="avatar" data-act="nav" data-v="tienda" aria-label="Tienda y vinculación" title="Marcas de ejemplo">${svg('store').replace('<svg', '<svg style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8"')}</button></header>`;
   const body = S.view === 'reglas' || S.view === 'niveles' ? sReglas(st) + stampForm(st) + sWelcome(st) + sNiveles(st) : v(st, co);
-  return `${top}
+  const aviso = (S.session.soporte ? `<div class="soporte-bar" role="status"><span><b>Modo soporte</b> · solo lectura</span><button class="btn" data-act="salirSoporte">Volver al administrador</button></div>` : '')
+    + (st.suspended ? '<div class="suspendida" role="status"><b>Tu tienda está suspendida en ZIGEME.</b> Tus clientes no suman puntos ni la ven en la app. Comunicate con ZIGEME para reactivarla.</div>' : '');
+  return `${aviso}${top}
   <div class="shell wrap">
     <main class="main">${body}</main>
   </div>`;
@@ -963,8 +1084,8 @@ function sCanjes(st) {
   return `${sHead('Catálogo de canjes', 'Lo que tus clientes pueden pedir a cambio de puntos. Cada canje genera un cupón en tu tienda.', st)}
   <div class="list">${st.rewards.map(r => `
     <div class="item">
-      <span class="ico">${RTYPE[r.type][0]}</span>
-      <div><b>${esc(r.name)}</b><div class="small muted">${RTYPE[r.type][1]} · <span class="pts">${nf(r.cost)} pts</span>${r.stock != null ? ` · quedan ${r.stock}` : ''}${r.active ? '' : ' · <span class="chip warn">Pausado</span>'}</div></div>
+      <span class="ico">${r.productId ? svg('gift').replace('<svg', '<svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8"') : RTYPE[r.type][0]}</span>
+      <div><b>${esc(r.name)}</b><div class="small muted">${r.productId ? `Regalo: ${esc(r.productName)} (${ars(r.productPrice)})` : RTYPE[r.type][1]} · <span class="pts">${nf(r.cost)} pts</span>${r.stock != null ? ` · quedan ${r.stock}` : ''}${r.active ? '' : ' · <span class="chip warn">Pausado</span>'}</div></div>
       <div class="acts"><button class="btn sm" data-act="toggleReward" data-v="${r.id}">${r.active ? 'Pausar' : 'Activar'}</button><button class="btn sm danger" data-act="delReward" data-v="${r.id}">Borrar</button></div>
     </div>`).join('') || '<p class="muted small" style="padding:14px">No hay canjes cargados.</p>'}
   </div>
@@ -973,10 +1094,11 @@ function sCanjes(st) {
     <p class="small muted">Cada vez que un cliente canjea puntos, ZIGEME crea el cupón en tu tienda automáticamente, con uso único y para ese cliente.</p>
     ${st.coupons.length ? `<div class="tbl-wrap"><table><thead><tr><th>Código</th><th>Cliente</th><th>Canje</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>${st.coupons.map(k => { const c = custOf(st, k.email); return `<tr><td><span class="code">${esc(k.code)}</span></td><td>${esc(c ? c.name : k.email)}</td><td>${esc(k.reward)}</td><td class="mono">${fdate(k.date)}</td><td>${k.used ? '<span class="chip">Usado</span>' : '<span class="chip ok">Sin usar</span>'}</td></tr>` }).join('')}</tbody></table></div>` : '<p class="small muted">Todavía no hubo canjes.</p>'}
   </div>
+  ${giftCard(st)}
   <form class="card" data-form="addReward">
     <h3>Nuevo canje</h3>
     <div class="row">
-      <label class="f">Tipo<select id="ar-type" name="type"><option value="cupon">Cupón de descuento</option><option value="envio">Envío gratis</option><option value="producto">Producto de regalo</option></select></label>
+      <label class="f">Tipo<select id="ar-type" name="type"><option value="cupon">Cupón de descuento</option><option value="envio">Envío gratis</option></select></label>
       <label class="f">Nombre<input id="ar-name" name="name" required placeholder="Ej: 20% off en almohadones"></label>
       <label class="f">Costo en puntos<input id="ar-cost" name="cost" type="number" min="1" required value="100"></label>
       <label class="f">Stock <span class="h">Vacío = sin límite</span><input id="ar-stock" name="stock" type="number" min="0"></label>
@@ -984,6 +1106,38 @@ function sCanjes(st) {
     <div class="row"><button class="btn pri">Agregar canje</button></div>
   </form>`;
 }
+
+// Producto de regalo: la tienda elige del catálogo y define cuántos puntos cuesta (igual que la app real).
+const suggestPts = price => Math.max(1, Math.round((Number(price) || 0) / 100));
+function giftCard(st) {
+  const g = ui.gift && st.catalog.find(p => p.id === ui.gift);
+  const head = `<h3>Producto de regalo</h3><p class="small muted">Elegí un producto de tu catálogo. Cuando un cliente lo canjea, le creamos un cupón de uso único que lo deja gratis (paga solo el envío).</p>`;
+  const pic = '<span class="pimg">' + svg('gift') + '</span>';
+  if (g) {
+    const sug = suggestPts(g.price);
+    return `<form class="card stack" data-form="gift">${head}
+      <div class="item" style="padding:0;border:0"><span class="ico">${svg('gift').replace('<svg', '<svg style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8"')}</span><div><b>${esc(g.name)}</b><div class="small muted">Precio hoy: ${ars(g.price)}</div></div><div class="acts"><button type="button" class="btn sm ghost" data-act="unpickProd">Cambiar</button></div></div>
+      <div class="row">
+        <label class="f">Nombre del premio<input id="gf-title" name="title" placeholder="${esc(g.name)} de regalo"></label>
+        <label class="f">Costo en puntos <span class="h">sugerido ${nf(sug)}</span><input id="gf-cost" name="cost" type="number" min="1" required value="${sug}"></label>
+        <label class="f">Vence a los (días)<input id="gf-days" name="validDays" type="number" min="1" max="365" value="30"></label>
+      </div>
+      <p class="small muted">Con ${nf(sug)} pts tu cliente tiene que haber gastado unos ${ars(sug * 1000)} en tu tienda. Si cambiás el precio del producto, el cupón toma el precio del día del canje. Si no hay stock, no se puede canjear.</p>
+      <div class="row"><button class="btn pri">Agregar regalo</button></div>
+    </form>`;
+  }
+  const list = ui.prods ? st.catalog.filter(p => !ui.prodQ || norm(p.name).includes(norm(ui.prodQ))) : null;
+  return `<div class="card stack">${head}
+    <form class="row" data-form="prodSearch" style="align-items:end">
+      <label class="f" style="flex:1 1 200px">Buscar en tu catálogo<input id="pq" name="q" value="${esc(ui.prodQ || '')}" placeholder="Nombre del producto"></label>
+      <button class="btn">${list ? 'Buscar' : 'Ver mis productos'}</button>
+    </form>
+    ${list ? (list.length ? `<div class="prods">${list.map(p => `<button type="button" class="prod" data-act="pickProd" data-v="${esc(p.id)}" ${p.inStock && p.price ? '' : 'disabled'}>
+        ${pic}<b>${esc(p.name)}</b><span class="small muted">${p.price ? ars(p.price) : 'Sin precio'}${p.inStock ? '' : ' · Sin stock'}</span></button>`).join('')}</div>` : '<p class="small muted">No encontramos productos con ese nombre.</p>') : ''}
+    <p class="small muted">Catálogo simulado. En la app real se trae de ${PLAT[st.platform].name}.</p>
+  </div>`;
+}
+const prodOf = (s, r) => r.productId && s.catalog.find(p => p.id === r.productId);
 
 function sNiveles(st) {
   const ts = [...st.tiers].sort((a, b) => a.min - b.min);
@@ -1071,6 +1225,7 @@ function sTienda(st, co) {
       </div>
     </div>
   </div>
+  ${helpCard('comercio')}
   ${themePicker()}
   <div class="card">
     <div class="head"><h3>${esc(st.name)}</h3>${st.connected ? '<span class="chip ok">Conectada</span>' : '<span class="chip warn">Desconectada</span>'}</div>
@@ -1094,6 +1249,156 @@ function sTienda(st, co) {
   </div>`;
 }
 
+/* ---------- Panel de administrador (ZIGEME) ---------- */
+const ANAV = [['tiendas', 'Tiendas', 'store'], ['socios', 'Socios', 'users'], ['canjes', 'Canjes', 'gift'], ['arrep', 'Arrepent.', 'undo'], ['registro', 'Registro', 'list']];
+function adminTabbar() {
+  const v = S.aview || 'tiendas';
+  return `<nav class="tabbar" aria-label="Secciones">${ANAV.map(([k, l, i]) => `<button class="${v === k ? 'on' : ''}" data-act="anav" data-v="${k}"><span class="pip"></span>${svg(i)}${l}</button>`).join('')}</nav>`;
+}
+function billChip(s) {
+  const b = s.billing || { status: 'prueba' }, vencido = b.paidUntil && b.paidUntil < TODAY;
+  if (b.status === 'debe') return '<span class="chip bad">Debe</span>';
+  if (b.status === 'al_dia' && vencido) return `<span class="chip bad">Vencido el ${fdate(b.paidUntil)}</span>`;
+  if (b.status === 'al_dia') return `<span class="chip ok">${b.paidUntil ? `Al día hasta ${fdate(b.paidUntil)}` : 'Al día'}</span>`;
+  return `<span class="chip">${BILLING[b.status]}</span>`;
+}
+const debe = s => s.billing?.status === 'debe' || (s.billing?.status === 'al_dia' && s.billing.paidUntil && s.billing.paidUntil < TODAY);
+const stState = s => s.suspended ? '<span class="chip bad">Suspendida</span>' : s.connected ? '<span class="chip ok">Activa</span>' : '<span class="chip warn">Desinstalada</span>';
+const ventas30 = s => s.activity.filter(a => a.t === 'compra' && daysBetween(a.date, TODAY) <= 30).reduce((t, a) => t + (+((a.detail.match(/\$ [\d.]+/) || ['0'])[0].replace(/\D/g, '')) || 0), 0);
+const coOf = s => S.companies.find(c => c.storeIds.includes(s.id));
+function auditAdd(action, target, detail) {
+  const d = new Date(), hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  S.audit.unshift({ date: `${TODAY} ${hh}`, admin: S.session?.email || ADMIN.email, action, target, detail: detail || '' });
+}
+function aHead(title, sub) { return `<div class="stack" style="gap:4px"><span class="eyebrow">Panel de administrador · ZIGEME</span><h1>${title}</h1>${sub ? `<p class="muted small">${sub}</p>` : ''}</div>` }
+function viewAdmin() {
+  const a = ui.admin || (ui.admin = {});
+  const v = S.aview || 'tiendas';
+  const top = `<header class="appbar"><span class="logo-dot" style="background:#22264b;color:#ffcf3f">Z</span><h2>ZIGEME admin</h2><span class="chip">${esc(S.session.email)}</span></header>`;
+  const body = v === 'tiendas' ? (a.store ? aTienda(store(a.store)) : aTiendas()) : v === 'socios' ? (a.person ? aSocio(a.person) : aSocios()) : v === 'canjes' ? aCanjes() : v === 'arrep' ? aArrep() : aRegistro();
+  return `${top}<div class="shell wrap"><main class="main">${body}</main></div>`;
+}
+function aTiendas() {
+  const f = ui.admin.filtro || '', all = S.stores;
+  const list = all.filter(s => !f || (f === 'active' ? s.connected && !s.suspended : f === 'suspended' ? !!s.suspended : f === 'debe' ? debe(s) : true));
+  return `${aHead('Tiendas', 'Todas las tiendas que instalaron ZIGEME.')}
+  <div class="kpis">
+    <div class="kpi"><span>Tiendas activas</span><b>${nf(all.filter(s => s.connected && !s.suspended).length)}</b></div>
+    <div class="kpi"><span>Suspendidas</span><b>${nf(all.filter(s => s.suspended).length)}</b></div>
+    <div class="kpi"><span>Con pago atrasado</span><b>${nf(all.filter(debe).length)}</b></div>
+    <div class="kpi"><span>Ventas con puntos (30 días)</span><b>${ars(all.reduce((t, s) => t + ventas30(s), 0))}</b></div>
+  </div>
+  <label class="f">Mostrar<select id="adm-filtro" data-change="aFiltro">${[['', 'Todas'], ['active', 'Activas'], ['suspended', 'Suspendidas'], ['debe', 'Con pago atrasado']].map(([k, l]) => `<option value="${k}" ${f === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+  <div class="list">${list.map(s => `<button class="adm-row" style="grid-template-columns:minmax(0,1fr)" data-act="aStore" data-v="${s.id}"><div style="display:flex;gap:10px;align-items:center;min-width:0">${av(s, 'width:36px;height:36px')}<div style="min-width:0"><b>${esc(s.name)}</b><div class="s">${PLAT[s.platform].name} · desde ${fdate(s.connectedAt)} · ${esc(coOf(s)?.name || 'Sin empresa')}</div></div></div><div class="acts" style="justify-content:start">${stState(s)}${billChip(s)}</div></button>`).join('') || '<p class="small muted" style="padding:14px">No hay tiendas que coincidan.</p>'}</div>`;
+}
+function aTienda(s) {
+  const b = s.billing, co = coOf(s), log = S.audit.filter(x => x.target === s.name);
+  const opt = k => `<option value="${k}" ${b.status === k ? 'selected' : ''}>${BILLING[k]}</option>`;
+  return `<button class="btn sm ghost" style="justify-self:start" data-act="aBack">← Todas las tiendas</button>
+  <div class="brand-top">${av(s)}<div><h1 style="font-size:1.4rem">${esc(s.name)}</h1><span class="small muted">${esc(s.domain)} · ${PLAT[s.platform].name}</span></div></div>
+  <div class="acts" style="justify-content:start">${stState(s)}${billChip(s)}</div>
+  <div class="kpis">
+    <div class="kpi"><span>Ventas 30 días</span><b>${ars(ventas30(s))}</b></div>
+    <div class="kpi"><span>Compradores</span><b>${nf(s.customers.length)}</b></div>
+    <div class="kpi"><span>Puntos de la tienda en circulación</span><b>${nf(s.customers.reduce((t, c) => t + c.points, 0))}</b></div>
+    <div class="kpi"><span>Cupones</span><b>${nf(s.coupons.length)}</b></div>
+  </div>
+  <div class="card"><h3>Entrar como la tienda</h3><p class="small muted">Abre el panel del comercio tal como lo ve él, en modo <b>solo lectura</b> y por 1 hora. Queda anotado en el registro.</p><div><button class="btn pri" data-act="impersonate" data-v="${s.id}">Entrar como la tienda</button></div></div>
+  <form class="card" data-form="billing">
+    <h3>Pago del fee mensual</h3>
+    <div class="row">
+      <label class="f">Estado<select id="bl-st" name="status">${Object.keys(BILLING).map(opt).join('')}</select></label>
+      <label class="f">Pagado hasta<input id="bl-until" name="paidUntil" type="date" value="${esc(b.paidUntil || '')}"></label>
+    </div>
+    <label class="f">Nota<input id="bl-note" name="note" maxlength="300" value="${esc(b.note || '')}" placeholder="Ej.: paga por transferencia el día 10"></label>
+    <p class="small muted">Si está “Al día” y pasa la fecha de “pagado hasta”, aparece como vencido.</p>
+    <div class="row"><button class="btn pri">Guardar</button></div>
+  </form>
+  ${s.suspended ? `<div class="card"><h3>Tienda suspendida</h3><p class="small">Desde el ${fdate(s.suspended.at)}. Motivo: ${esc(s.suspended.reason)}</p><p class="small muted">No suma puntos, no aparece en la app y sigue suspendida aunque reinstale. No se borra nada.</p><div><button class="btn pri" data-act="reactivate" data-v="${s.id}">Reactivar la tienda</button></div></div>`
+    : `<form class="card" data-form="suspend"><h3>Suspender</h3><p class="small muted">Una tienda suspendida no suma puntos, no aparece en la app y sigue suspendida aunque reinstale. No se borra nada.</p><label class="f">Motivo<input id="sus-why" name="reason" required maxlength="300" placeholder="Ej.: falta de pago"></label><div class="row"><button class="btn danger">Suspender</button></div></form>`}
+  <div class="card"><h3>Empresa</h3><p class="small">${esc(co?.name || '–')} · ${esc(co?.email || 'sin email')}</p>${co?.email ? `<div><button class="btn sm" data-act="sendReset" data-v="co|${co.id}">Mandar link para cambiar la clave</button></div>` : ''}</div>
+  <div class="stack" style="gap:10px"><h3>Últimas ventas</h3>${activityTable(s.activity.filter(x => x.t === 'compra').slice(0, 6), true)}</div>
+  <div class="stack" style="gap:10px"><h3>Registro de esta tienda</h3>${auditTable(log)}</div>`;
+}
+function personRows(q) {
+  const rows = S.buyers.map(b => ({ b, key: b.dni, name: b.name, email: b.email, dni: b.dni }));
+  const pend = [];
+  S.stores.forEach(s => s.customers.forEach(c => { if (!S.buyers.some(b => norm(b.email) === norm(c.email) || (c.dni && b.dni === c.dni)) && !pend.some(p => norm(p.email) === norm(c.email))) pend.push({ name: c.name, email: c.email, dni: c.dni, store: s.name, points: c.points }) }));
+  const m = x => !q || norm(`${x.name} ${x.email} ${x.dni || ''}`).includes(norm(q).replace(/\./g, ''));
+  return { rows: rows.filter(m), pend: pend.filter(m) };
+}
+function aSocios() {
+  const q = ui.admin.q || '', { rows, pend } = personRows(q);
+  return `${aHead('Socios', 'Personas con cuenta ZIGEME y compras de gente que todavía no se registró.')}
+  <form class="row" data-form="aSearch"><label class="f" style="flex:1 1 200px">Email / DNI / nombre<input id="as-q" name="q" value="${esc(q)}"></label><button class="btn">Buscar</button></form>
+  <div class="stack" style="gap:8px"><div class="sec">Personas con cuenta ZIGEME</div><div class="list">${rows.map(r => `<button class="adm-row" data-act="aPerson" data-v="${r.key}"><div><b>${esc(r.name)}</b><div class="s">${esc(r.email)} · DNI ${dni(r.dni)}</div></div><strong>${nf(buyerBrands(r.b).reduce((t, s) => t + custFor(s, r.b).points, 0))} pts</strong></button>`).join('') || '<p class="small muted" style="padding:14px">Nadie con cuenta coincide.</p>'}</div></div>
+  <div class="stack" style="gap:8px"><div class="sec">Sin cuenta ZIGEME (puntos pendientes)</div><div class="list">${pend.map(r => `<div class="adm-row"><div><b>${esc(r.name)}</b><div class="s">${esc(r.email)} · ${esc(r.store)}</div></div><strong>${nf(r.points)} pts</strong></div>`).join('') || '<p class="small muted" style="padding:14px">No hay compras pendientes con esos datos.</p>'}</div></div>`;
+}
+function aSocio(key) {
+  const b = S.buyers.find(x => x.dni === key); if (!b) return '<p>Esa persona no existe.</p>';
+  const brands = buyerBrands(b), edit = ui.admin.edit;
+  const coupons = brands.flatMap(s => s.coupons.filter(k => norm(k.email) === norm(custFor(s, b).email)).map(k => ({ ...k, store: s.name })));
+  const movs = brands.flatMap(s => s.activity.filter(a => norm(a.email) === norm(custFor(s, b).email)).map(a => ({ ...a, store: s.name }))).sort((x, y) => y.date.localeCompare(x.date)).slice(0, 10);
+  return `<button class="btn sm ghost" style="justify-self:start" data-act="aBackSocios">← Buscar socios</button>
+  ${aHead(esc(b.name))}
+  ${edit ? `<form class="card" data-form="editPerson"><h3>Corregir datos</h3>
+      <label class="f">Nombre<input id="ep-n" name="name" required value="${esc(b.name)}"></label>
+      <label class="f">Email<input id="ep-e" name="email" type="email" required value="${esc(b.email)}"></label>
+      <label class="f">DNI<input id="ep-d" name="dni" inputmode="numeric" required value="${esc(b.dni)}"></label>
+      <label class="f">Fecha de nacimiento<input id="ep-b" name="birth" type="date" required value="${esc(b.birth)}"></label>
+      <label class="f">Motivo del cambio <span class="h">Queda en el registro</span><input id="ep-why" name="reason" required maxlength="300" placeholder="Ej.: pidió corregir el email por soporte"></label>
+      <div class="row"><button type="button" class="btn ghost" data-act="aEdit" data-v="0">Cancelar</button><button class="btn pri">Guardar cambios</button></div></form>`
+    : `<div class="card"><div class="tbl-wrap"><table><tbody><tr><th>Email</th><td>${esc(b.email)}</td></tr><tr><th>DNI</th><td class="mono">${dni(b.dni)}</td></tr><tr><th>Fecha de nacimiento</th><td>${fdate(b.birth)}</td></tr></tbody></table></div>
+      <div class="acts" style="justify-content:start"><button class="btn sm pri" data-act="aEdit" data-v="1">Corregir datos</button><button class="btn sm" data-act="sendReset" data-v="b|${b.dni}">Mandar link para cambiar la clave</button></div></div>`}
+  <div class="stack" style="gap:8px"><h3>Saldos</h3><div class="list"><div class="adm-row"><b>ZIGEME (generales)</b><strong>${nf(genOf(b))} pts</strong></div>${brands.map(s => `<div class="adm-row"><b>${esc(s.name)}</b><strong>${nf(custFor(s, b).points)} pts</strong></div>`).join('')}</div></div>
+  <div class="stack" style="gap:8px"><h3>Cupones</h3>${coupons.length ? `<div class="tbl-wrap"><table><thead><tr><th>Código</th><th>Tienda</th><th>Premio</th><th>Estado</th></tr></thead><tbody>${coupons.map(k => `<tr><td><span class="code">${esc(k.code)}</span></td><td>${esc(k.store)}</td><td>${esc(k.reward)}</td><td>${couponState(k)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted">Todavía no canjeó nada.</p>'}</div>
+  <div class="stack" style="gap:8px"><h3>Movimientos de puntos</h3>${activityTable(movs, false)}</div>`;
+}
+function couponState(k) { return k.cancelled ? '<span class="chip bad">Anulado</span>' : k.used ? '<span class="chip">Usado</span>' : '<span class="chip ok">Sin usar</span>' }
+function allCoupons() { return S.stores.flatMap(s => s.coupons.map(k => ({ k, s, c: custOf(s, k.email) }))).sort((x, y) => y.k.date.localeCompare(x.k.date)) }
+const anulable = k => !k.used && !k.cancelled && k.kind !== 'sellos' && k.cost;
+function plazo(k) { const d = DIAS_ARREPENTIMIENTO - daysBetween(k.date, TODAY); return k.used || k.cancelled ? '' : d >= 0 ? `<span class="s">quedan ${d} día${d === 1 ? '' : 's'} para arrepentirse</span>` : '<span class="s">fuera del plazo de 10 días</span>' }
+function aCanjes() {
+  const q = norm(ui.admin.cq || '');
+  const list = allCoupons().filter(({ k, s, c }) => !q || norm(`${k.code} ${k.email} ${c?.name || ''} ${c?.dni || ''} ${s.name}`).includes(q));
+  return `${aHead('Canjes', 'Buscá un canje por código de cupón, email, DNI, nombre del socio o tienda. Anular borra el cupón en la tienda y devuelve los puntos.')}
+  <form class="row" data-form="aCanjeSearch"><label class="f" style="flex:1 1 200px">Buscar<input id="ac-q" name="q" value="${esc(ui.admin.cq || '')}" placeholder="Código, email, DNI, socio o tienda"></label><button class="btn">Buscar</button></form>
+  <div class="list">${list.map(({ k, s, c }) => `<div class="adm-row" style="grid-template-columns:1fr">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="code">${esc(k.code)}</span>${couponState(k)}</div>
+      <div><b>${esc(k.reward)}</b><div class="s">${esc(s.name)} · ${esc(c?.name || k.email)} · ${fdate(k.date)}${k.cost ? ` · ${nf(k.cost)} pts` : ''}</div>${k.cancelled ? `<div class="s">${esc(k.cancelled.by)} · ${esc(k.cancelled.reason)}</div>` : plazo(k)}</div>
+      ${anulable(k) ? `<form class="row" data-form="anular" data-v="${s.id}|${k.code}"><input id="an-${esc(k.code)}" name="reason" placeholder="Motivo" required maxlength="300" style="flex:1 1 140px"><button class="btn sm danger">Anular y devolver ${nf(k.cost)} pts</button></form>` : ''}
+    </div>`).join('') || '<p class="small muted" style="padding:14px">No encontramos canjes con esa búsqueda.</p>'}</div>`;
+}
+function findCanje(r) {
+  for (const s of S.stores) { const k = s.coupons.find(x => x.code === r.coupon); if (k) { const c = custOf(s, k.email); if (norm(k.email) === norm(r.email) || (r.dni && c?.dni === r.dni)) return { s, k, c } } }
+  return null;
+}
+function aArrep() {
+  const todos = ui.admin.arrAll, list = S.requests.filter(r => todos || r.status === 'open');
+  const st = { open: '<span class="chip warn">Pendiente</span>', done: '<span class="chip ok">Aprobado</span>', rejected: '<span class="chip">Rechazado</span>' };
+  return `${aHead('Arrepentimientos', `Pedidos del botón de arrepentimiento. Aprobar anula el canje y devuelve los puntos. Plazo: ${DIAS_ARREPENTIMIENTO} días corridos desde el canje.`)}
+  <div class="tabs" role="tablist"><button class="${todos ? '' : 'on'}" data-act="arrAll" data-v="0">Ver solo pendientes</button><button class="${todos ? 'on' : ''}" data-act="arrAll" data-v="1">Ver todos</button></div>
+  <div class="list">${list.map(r => { const f = findCanje(r);
+    return `<div class="adm-row" style="grid-template-columns:1fr">
+      <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><span class="code">${esc(r.code)}</span>${st[r.status]}</div>
+      <div><b>${esc(r.name)}</b><div class="s">${esc(r.email)}${r.dni ? ' · DNI ' + dni(r.dni) : ''} · ${fdate(r.date)}</div>${r.detail ? `<div class="small">“${esc(r.detail)}”</div>` : ''}</div>
+      <div class="small">${f ? `Canje: <b>${esc(f.k.reward)}</b> en ${esc(f.s.name)} · ${couponState(f.k)} ${plazo(f.k)}` : `<span class="chip warn">Sin canje encontrado</span> <span class="s">Cupón ${esc(r.coupon || '–')}${r.store ? ' · ' + esc(r.store) : ''}</span>`}</div>
+      ${r.status === 'open' ? `<div class="acts" style="justify-content:start">${f && anulable(f.k) ? `<button class="btn sm pri" data-act="arrApprove" data-v="${r.code}">Aprobar y devolver ${nf(f.k.cost)} pts</button>` : ''}</div>
+        <form class="row" data-form="arrReject" data-v="${r.code}"><input id="rj-${r.code}" name="reason" placeholder="Motivo del rechazo" required maxlength="300" style="flex:1 1 140px"><button class="btn sm danger">Rechazar</button></form>`
+      : `<div class="s">${esc(r.resolution || '')}</div>`}
+    </div>` }).join('') || '<p class="small muted" style="padding:14px">No hay pedidos pendientes.</p>'}</div>`;
+}
+function auditTable(rows) {
+  return rows.length ? `<div class="tbl-wrap"><table><thead><tr><th>Fecha</th><th>Quién</th><th>Qué</th><th>Sobre</th><th>Detalle</th></tr></thead><tbody>${rows.map(a => `<tr><td class="mono">${fdate(a.date.slice(0, 10))} ${a.date.slice(11)}</td><td>${esc(a.admin)}</td><td>${esc(a.action)}</td><td>${esc(a.target)}</td><td>${esc(a.detail)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="small muted">Sin acciones registradas.</p>';
+}
+function aRegistro() { return `${aHead('Registro', 'Todo lo que hace un administrador: quién, qué y cuándo.')}${auditTable(S.audit)}` }
+function cancelCoupon(s, k, reason) {
+  const c = custOf(s, k.email);
+  k.cancelled = { by: S.session?.email || ADMIN.email, reason, date: TODAY };
+  if (c) { c.points += k.cost; s.activity.unshift({ t: 'canje', email: c.email, name: c.name, pts: k.cost, detail: `Canje anulado: ${k.reward} (${reason})`, date: TODAY }) }
+  auditAdd('Anuló un canje', s.name, `${k.code} · ${reason} · devolvió ${nf(k.cost)} pts`);
+}
+
 /* ---------- Cliente ---------- */
 function buyerBrands(b) { return S.stores.filter(s => custFor(s, b)) }
 
@@ -1104,10 +1409,10 @@ function buyerTabs() {
 
 function viewDirectory(b) {
   const cat = ui.dcat || 'Todas', q = norm(ui.dq || '');
-  const list = S.stores.filter(s => s.connected && (cat === 'Todas' || s.category === cat) && (!q || norm(s.name + ' ' + s.category + ' ' + s.blurb).includes(q)));
-  const used = CATS.filter(c => S.stores.some(s => s.connected && s.category === c));
+  const list = S.stores.filter(s => s.connected && !s.suspended && (cat === 'Todas' || s.category === cat) && (!q || norm(s.name + ' ' + s.category + ' ' + s.blurb).includes(q)));
+  const used = CATS.filter(c => S.stores.some(s => s.connected && !s.suspended && s.category === c));
   return `${appbar('Tiendas adheridas')}<main class="buyer wrap">
-    <div class="stack" style="gap:4px"><span class="eyebrow">${S.stores.filter(s => s.connected).length} marcas en la red ${'<span class="ej">Marcas de ejemplo</span>'}</span><p class="muted">Comprá en cualquiera de estas tiendas con tu email y sumás puntos en esa marca.</p></div>
+    <div class="stack" style="gap:4px"><span class="eyebrow">${S.stores.filter(s => s.connected && !s.suspended).length} marcas en la red ${'<span class="ej">Marcas de ejemplo</span>'}</span><p class="muted">Comprá en cualquiera de estas tiendas con tu email y sumás puntos en esa marca.</p></div>
     <div class="stack" style="gap:10px">
       <input id="dir-q" type="search" placeholder="Buscar por marca o rubro" value="${esc(ui.dq || '')}" data-input="dq" aria-label="Buscar tiendas">
       <div class="acts" style="justify-content:start">${['Todas', ...used].map(c => `<button class="btn sm ${cat === c ? 'pri' : ''}" data-act="dcat" data-v="${c}">${c}</button>`).join('')}</div>
@@ -1134,7 +1439,7 @@ function viewBuyer() {
   const brands = buyerBrands(b);
   if (ui.btab === 'cuenta') return `${appbar('Mi cuenta')}<main class="buyer wrap"><div class="card"><div class="tbl-wrap"><table><tbody>
       <tr><th>Nombre</th><td>${esc(b.name)}</td></tr><tr><th>DNI</th><td class="mono">${dni(b.dni)}</td></tr><tr><th>Email</th><td>${esc(b.email)}</td></tr><tr><th>Cumpleaños</th><td>${b.birth ? fbday(b.birth) : '–'}</td></tr><tr><th>Marcas donde sumás</th><td>${brands.length}</td></tr>
-    </tbody></table></div></div>${themePicker()}</main>`;
+    </tbody></table></div></div>${helpCard('cliente')}${themePicker()}${helpLinks()}</main>`;
   const total = brands.reduce((a, s) => a + custFor(s, b).points, 0);
   const raffles = brands.flatMap(s => s.raffles.filter(f => !f.winner).map(f => ({ s, f, ok: custFor(s, b).points >= f.minPoints })));
   const bdays = b.birth ? brands.filter(s => s.rules.puntosCumple) : [];
@@ -1184,8 +1489,9 @@ function viewBrand(b, s) {
     </section>
     <section class="stack"><div class="sec">Canjeá tus puntos</div><div class="grid">
       ${s.rewards.filter(r => r.active).map(r => `<div class="card reward">
-        <div><span class="eyebrow">${RTYPE[r.type][1]}</span><h3>${esc(r.name)}</h3>${r.stock != null ? `<span class="small muted">Quedan ${r.stock}</span>` : ''}</div>
-        <div class="cost"><span class="pts">${nf(r.cost)} pts</span><button class="btn sm pri" data-act="redeem" data-v="${r.id}" ${!c.isNew && c.points >= r.cost && r.stock !== 0 ? '' : 'disabled'}>${r.stock === 0 ? 'Agotado' : c.points >= r.cost ? 'Canjear' : `Faltan ${nf(r.cost - c.points)}`}</button></div>
+        ${r.productId ? `<span class="pimg">${svg('gift')}<span>${esc(r.productName)}</span></span>` : ''}
+        <div><span class="eyebrow">${RTYPE[r.type][1]}</span><h3>${esc(r.name)}</h3>${r.productId ? `<span class="small muted">Te lo llevás gratis (vale ${ars(prodOf(s, r)?.price ?? r.productPrice)}) · Cupón de uso único · vence a los ${r.validDays || 30} días</span>` : r.stock != null ? `<span class="small muted">Quedan ${r.stock}</span>` : ''}</div>
+        <div class="cost"><span class="pts">${nf(r.cost)} pts</span><button class="btn sm pri" data-act="redeem" data-v="${r.id}" ${!c.isNew && c.points >= r.cost && r.stock !== 0 && !(r.productId && !prodOf(s, r)?.inStock) ? '' : 'disabled'}>${r.stock === 0 || (r.productId && !prodOf(s, r)?.inStock) ? 'Sin stock' : c.points >= r.cost ? 'Canjear' : `Faltan ${nf(r.cost - c.points)}`}</button></div>
       </div>`).join('') || '<p class="muted small">Esta marca todavía no cargó canjes.</p>'}
     </div></section>
     <section class="stack"><div class="sec">Sorteos</div><div class="grid">
@@ -1196,7 +1502,7 @@ function viewBrand(b, s) {
         ${f.winner ? `<p class="note">Ya se sorteó. Ganó ${esc(f.winner.name)}.</p>` : `<div class="cost reward"><span class="small">${e ? `Tenés ${e.n} chance${e.n > 1 ? 's' : ''}` : 'Todavía no participás'}</span><button class="btn sm pri" data-act="enter" data-v="${f.id}" ${ok ? '' : 'disabled'}>${ok ? 'Sumar una chance' : `Necesitás ${nf(Math.max(f.minPoints, f.cost))} pts`}</button></div>`}
       </div>` }).join('') || '<p class="muted small">No hay sorteos activos en esta marca.</p>'}
     </div></section>
-    ${coupons.length ? `<section class="stack"><div class="sec">Mis cupones</div><div class="tbl-wrap"><table><thead><tr><th>Código</th><th>Canje</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>${coupons.map(k => `<tr><td><span class="code">${k.code}</span></td><td>${esc(k.reward)}</td><td class="mono">${fdate(k.date)}</td><td>${k.used ? '<span class="chip">Usado</span>' : '<span class="chip ok">Disponible · uso único</span>'}</td></tr>`).join('')}</tbody></table></div><p class="small muted">Cada cupón se crea en ${PLAT[s.platform].name} para vos y vale una sola vez.</p></section>` : ''}
+    ${coupons.length ? `<section class="stack"><div class="sec">Mis cupones</div><div class="tbl-wrap"><table><thead><tr><th>Código</th><th>Canje</th><th>Fecha</th><th>Estado</th></tr></thead><tbody>${coupons.map(k => `<tr><td><span class="code">${k.code}</span></td><td>${esc(k.reward)}</td><td class="mono">${fdate(k.date)}</td><td>${k.cancelled ? '<span class="chip bad">Anulado · puntos devueltos</span>' : k.used ? '<span class="chip">Usado</span>' : `<span class="chip ok">Disponible · uso único</span>${k.kind !== 'sellos' && daysBetween(k.date, TODAY) <= DIAS_ARREPENTIMIENTO ? `<br><button class="lnk small" data-act="arrepentir" data-v="${s.id}|${k.code}">Me arrepentí</button>` : ''}`}</td></tr>`).join('')}</tbody></table></div><p class="small muted">Cada cupón se crea en ${PLAT[s.platform].name} para vos y vale una sola vez. Tenés ${DIAS_ARREPENTIMIENTO} días para arrepentirte de un canje.</p></section>` : ''}
     <section class="stack"><div class="sec">Mis movimientos</div>${activityTable(mine, false)}</section>
   </main>`;
 }
@@ -1226,13 +1532,18 @@ const acts = {
       <li><b>Tarjeta de sellos.</b> Cada tienda la activa si quiere: elige la compra mínima, cuántos sellos y el premio. Cada compra pagada que supere el mínimo (sin contar el envío) da un sello, también las cargadas a mano. Con la tarjeta llena, el cliente toca “Canjear tarjeta” y se crea un cupón de uso único en la tienda.</li>
       <li><b>Recompra.</b> “Tus clientes vuelven a comprar cada X” es el promedio de días entre una compra y la siguiente del mismo cliente, dicho en palabras.</li>
       <li><b>¿Olvidaste tu clave?</b> Clientes y empresas reciben un link de un solo uso que vence en 1 hora. La app no dice si el email está registrado. Acá el email se muestra en pantalla.</li>
+      <li><b>Panel de administrador.</b> Solo para el equipo de ZIGEME (clave + código por email). Ve todas las tiendas con su estado de pago, las suspende o reactiva, entra como la tienda en solo lectura, corrige datos de socios, les manda el link para cambiar la clave, anula canjes y resuelve los pedidos de arrepentimiento. Todo queda en el Registro.</li>
+      <li><b>Producto de regalo.</b> La tienda elige un producto de su catálogo y define cuántos puntos cuesta (sugerido: precio ÷ 100). Al canjear se crea un cupón de uso único por el precio del día, limitado a ese producto. Sin stock no se canjea. Acá el catálogo es inventado.</li>
+      <li><b>Botón de arrepentimiento.</b> 10 días corridos desde el canje (Res. 424/2020). El pedido da un código ARR para seguimiento y lo revisa una persona: si el cupón no se usó, se anula y vuelven los puntos.</li>
       <li><b>Entrar con mi Tienda Nube.</b> El comercio entra con su admin de Tienda Nube y llega al panel. Después crea su email y clave para entrar directo. Acá la pantalla de Tienda Nube es simulada.</li>
           </ol>
     <div class="row"><button class="btn danger" data-act="reset">Reiniciar demo</button><button class="btn pri" data-act="closeModal">Listo</button></div>`);
   },
   reset() { try { localStorage.removeItem(KEY) } catch (e) {} S = seed(); ui = { authTab: 'cliente', signup: null, err: '', seg: 'todos' }; closeModal(); render(); toast('Demo reiniciada') },
-  logout() { S.session = null; S.brandId = null; ui.signup = null; ui.err = ''; save(); render() },
+  logout() { ui.pub = null; ui.admin = {}; S.session = null; S.brandId = null; ui.signup = null; ui.err = ''; save(); render() },
   demoSwitch(v) {
+    ui.pub = null; ui.admin = {};
+    if (v === 'admin') { S.session = { type: 'admin', email: ADMIN.email }; S.aview = 'tiendas'; ui.signup = null; save(); render(); toTop(); return }
     if (v === 'buyer') { S.session = { type: 'buyer', dni: '30123456' }; S.brandId = null }
     else { S.session = { type: 'seller', companyId: 'c1', storeId: S.session?.storeId && S.session.type === 'seller' ? S.session.storeId : 's1' }; S.view = 'resumen' }
     ui.signup = null; ui.btab = 'marcas'; save(); render(); toTop();
@@ -1260,13 +1571,48 @@ const acts = {
   forgot(v) { ui.err = ''; ui.signup = { kind: 'forgot', role: v }; render(); toTop() },
   openReset() { ui.err = ''; ui.signup = Object.assign({}, ui.signup, { kind: 'reset' }); render(); toTop() },
   tnLogin() { ui.err = ''; ui.signup = { kind: 'tn' }; render(); toTop() },
+  adminLogin() { ui.err = ''; ui.signup = { kind: 'admin' }; render(); toTop() },
+  pub(v) { ui.err = ''; ui.pub = { kind: v }; render(); toTop() },
+  closePub() { ui.err = ''; ui.pub = null; render(); toTop() },
+  arrepentir(v) { const [id, code] = v.split('|'); ui.err = ''; ui.pub = { kind: 'arrepentimiento', coupon: code, store: store(id).name }; render(); toTop() },
+  mailSoporte() { toast(`En la app real abre tu email para escribir a ${SOPORTE}`) },
+  salirSoporte() { S.session = { type: 'admin', email: ADMIN.email }; S.aview = 'tiendas'; save(); render(); toTop() },
+  impersonate(id) {
+    const s = store(id), co = coOf(s);
+    if (!co) return toast('Esta tienda no tiene empresa asociada.');
+    auditAdd('Entró como la tienda', s.name, 'Solo lectura, 1 hora');
+    S.session = { type: 'seller', companyId: co.id, storeId: id, soporte: true }; S.view = 'resumen'; save(); render(); toTop();
+  },
+  reactivate(id) { const s = store(id); s.suspended = null; auditAdd('Reactivó la tienda', s.name, ''); save(); render(); toast(`${esc(s.name)} quedó activa otra vez`) },
+  sendReset(v) {
+    const [kind, id] = v.split('|');
+    const to = kind === 'b' ? S.buyers.find(b => b.dni === id) : S.companies.find(c => c.id === id);
+    auditAdd('Mandó link para cambiar la clave', kind === 'b' ? to.name : to.name, to.email); save(); render();
+    modal(`<span class="eyebrow">Email enviado (simulado)</span>${mailReset(to.email).replace('Pediste cambiar tu clave.', 'Soporte de ZIGEME te mandó este link para elegir una clave nueva.').replace('data-act="openReset"', 'data-act="closeModal"')}<div class="row"><button class="btn pri" data-act="closeModal">Listo</button></div>`);
+  },
+  anav(v) { S.aview = v; ui.admin = {}; save(); render(); toTop() },
+  aStore(v) { ui.admin.store = v; render(); toTop() },
+  aBack() { ui.admin.store = null; render(); toTop() },
+  aPerson(v) { ui.admin.person = v; ui.admin.edit = false; render(); toTop() },
+  aBackSocios() { ui.admin.person = null; render(); toTop() },
+  aEdit(v) { ui.admin.edit = v === '1'; render() },
+  arrAll(v) { ui.admin.arrAll = v === '1'; render() },
+  arrApprove(code) {
+    const r = S.requests.find(x => x.code === code), f = findCanje(r);
+    if (!f || !anulable(f.k)) return toast('No se puede anular: el cupón ya se usó o ya estaba anulado.');
+    cancelCoupon(f.s, f.k, `Arrepentimiento ${code}`);
+    r.status = 'done'; r.resolution = `Aprobado por ${S.session.email}: canje anulado y ${nf(f.k.cost)} pts devueltos.`;
+    auditAdd('Aprobó un arrepentimiento', f.s.name, code); save(); render(); toast(`Canje anulado. Le devolvimos ${nf(f.k.cost)} pts a ${esc(r.name)} y le avisamos por email.`);
+  },
+  pickProd(v) { ui.gift = v; render() },
+  unpickProd() { ui.gift = null; render() },
   resendCode() { ui.signup.code = String(Math.floor(100000 + Math.random() * 900000)); ui.err = ''; render(); toast('Te mandamos un código nuevo. El anterior ya no sirve.') },
   stampRedeem(id) {
     const b = buyer(), s = store(id), c = custFor(s, b), p = s.stamps;
     if (!c || !hasStamps(s) || (c.stamps || 0) < p.needed) return;
     c.stamps -= p.needed; s.stampStats.cards++;
     const k = genCode(s.name.replace(/[^A-Za-z]/g, '').slice(0, 4).toUpperCase());
-    s.coupons.unshift({ code: k, email: c.email, reward: `${p.title} (tarjeta de sellos)`, date: TODAY, used: false });
+    s.coupons.unshift({ code: k, email: c.email, reward: `${p.title} (tarjeta de sellos)`, date: TODAY, used: false, kind: 'sellos' });
     s.activity.unshift({ t: 'sellos', email: c.email, name: c.name, pts: 0, detail: `Canjeó la tarjeta: ${p.title}`, date: TODAY });
     save(); render();
     modal(`<span class="eyebrow">Tarjeta canjeada</span><h2>${esc(p.title)}</h2><p>Usá este código en el checkout de ${esc(s.name)}:</p><p><span class="code" style="font-size:1.3rem">${k}</span></p><p class="note small"><b>Uso único.</b> El cupón se creó en ${PLAT[s.platform].name} solo para vos, vence a los ${p.validDays} días y vale una sola vez. Tu tarjeta vuelve a empezar de cero.</p><div class="row"><button class="btn pri" data-act="closeModal">Listo</button></div>`);
@@ -1318,13 +1664,14 @@ const acts = {
   closeBrand() { S.brandId = null; save(); render(); toTop() },
   redeem(id) {
     const b = buyer(), s = store(S.brandId), c = custFor(s, b), r = s.rewards.find(r => r.id === id);
-    if (!c || c.points < r.cost || r.stock === 0) return;
+    const prod = prodOf(s, r);
+    if (!c || c.points < r.cost || r.stock === 0 || (r.productId && !prod?.inStock)) return;
     c.points -= r.cost; if (r.stock != null) r.stock--;
     const k = genCode(s.name.replace(/[^A-Za-z]/g, '').slice(0, 4).toUpperCase());
-    s.coupons.unshift({ code: k, email: c.email, reward: r.name, date: TODAY, used: false });
+    s.coupons.unshift({ code: k, email: c.email, reward: r.name, cost: r.cost, date: TODAY, used: false });
     s.activity.unshift({ t: 'canje', email: c.email, name: c.name, pts: -r.cost, detail: r.name, date: TODAY });
     save(); render();
-    modal(`<span class="eyebrow">Canje confirmado</span><h2>${esc(r.name)}</h2><p>Usá este código en el checkout de ${esc(s.name)}:</p><p><span class="code" style="font-size:1.3rem">${k}</span></p><p class="note small"><b>Uso único.</b> Este cupón se creó automáticamente en ${PLAT[s.platform].name} solo para vos y vale una sola vez. Lo encontrás en Mis cupones de ${esc(s.name)}.</p><div class="row"><button class="btn pri" data-act="closeModal">Listo</button></div>`);
+    modal(`<span class="eyebrow">Canje confirmado</span><h2>${esc(r.name)}</h2><p>Usá este código en el checkout de ${esc(s.name)}:</p><p><span class="code" style="font-size:1.3rem">${k}</span></p><p class="note small"><b>Uso único.</b> Este cupón se creó automáticamente en ${PLAT[s.platform].name} solo para vos y vale una sola vez.${prod ? ` Deja gratis <b>${esc(prod.name)}</b> (${ars(prod.price)}, el precio de hoy): agregalo al carrito y pagás solo el envío.` : ''} Lo encontrás en Mis cupones de ${esc(s.name)}.</p><div class="row"><button class="btn pri" data-act="closeModal">Listo</button></div>`);
   },
   enter(id) {
     const b = buyer(), s = store(S.brandId), c = custFor(s, b), f = s.raffles.find(f => f.id === id);
@@ -1347,6 +1694,68 @@ const forms = {
     const co = S.companies.find(c => c.pass && norm(c.email) === norm(d.email) && c.pass === d.pass);
     if (!co) return fail('El email o la clave no coinciden.')
     ui.err = ''; S.session = { type: 'seller', companyId: co.id, storeId: co.storeIds[0] }; S.view = 'resumen'; save(); render();
+  },
+  arrepentimiento(d) {
+    const v = { name: d.name.trim(), email: norm(d.email), dni: d.dni.replace(/\D/g, ''), coupon: d.coupon.trim().toUpperCase(), store: d.store.trim(), detail: d.detail.trim() };
+    ui.pub.v = v;
+    if (!v.name || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v.email)) return fail('Completá tu nombre y un email válido.');
+    if (!v.coupon && !v.dni) return fail('Poné el código del cupón o tu DNI para que encontremos el canje.');
+    const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', code = 'ARR-' + Array.from({ length: 6 }, () => abc[Math.floor(Math.random() * abc.length)]).join('');
+    const f = v.coupon ? findCanje({ coupon: v.coupon, email: v.email, dni: v.dni }) : null;
+    S.requests.unshift({ code, ...v, store: v.store || f?.s.name || '', date: TODAY, status: 'open' });
+    ui.err = ''; ui.pub = { kind: 'arrOk', code, email: v.email }; save(); render(); toTop();
+  },
+  adminLogin(d) {
+    if (norm(d.email) !== ADMIN.email || d.pass !== ADMIN.pass) return fail('Email o clave incorrectos.');
+    ui.err = ''; ui.signup = { kind: 'admin', step: 'code', email: ADMIN.email, code: String(Math.floor(100000 + Math.random() * 900000)) }; render(); toTop();
+  },
+  adminCode(d) {
+    if (d.code.trim() !== ui.signup.code) return fail('El código no coincide.');
+    ui.err = ''; ui.signup = null; ui.admin = {}; S.session = { type: 'admin', email: ADMIN.email }; S.aview = 'tiendas'; save(); render(); toTop();
+  },
+  billing(d) {
+    const s = store(ui.admin.store);
+    s.billing = { status: d.status, paidUntil: d.paidUntil, note: d.note.trim() };
+    auditAdd('Cambió el pago', s.name, `${BILLING[d.status]}${d.paidUntil ? ' hasta ' + fdate(d.paidUntil) : ''}${d.note ? ' · ' + d.note.trim() : ''}`); save(); render(); toast('Pago guardado');
+  },
+  suspend(d) { const s = store(ui.admin.store); s.suspended = { at: TODAY, reason: d.reason.trim() }; auditAdd('Suspendió la tienda', s.name, d.reason.trim()); save(); render(); toast(`${esc(s.name)} quedó suspendida`) },
+  aSearch(d) { ui.admin.q = d.q; render() },
+  aCanjeSearch(d) { ui.admin.cq = d.q; render() },
+  editPerson(d) {
+    const b = S.buyers.find(x => x.dni === ui.admin.person), n = d.dni.replace(/\D/g, '');
+    if (n.length < 7 || n.length > 8) return fail('El DNI tiene que tener 7 u 8 números.');
+    if (S.buyers.some(x => x !== b && x.dni === n)) return fail('Ese DNI ya es de otra persona.');
+    if (S.buyers.some(x => x !== b && norm(x.email) === norm(d.email))) return fail('Ese email ya es de otra persona.');
+    if (!d.reason.trim()) return fail('Contá por qué cambiás los datos.');
+    const antes = [b.name !== d.name.trim() && 'nombre', norm(b.email) !== norm(d.email) && 'email', b.dni !== n && 'DNI', b.birth !== d.birth && 'nacimiento'].filter(Boolean);
+    const oldMail = norm(b.email), newMail = norm(d.email);
+    S.stores.forEach(s => {
+      const c = custFor(s, b); if (c) { c.email = newMail; c.name = d.name.trim(); c.dni = n }
+      [...s.coupons, ...s.activity, ...s.raffles.flatMap(f => f.entries)].forEach(x => { if (norm(x.email) === oldMail) x.email = newMail });
+    });
+    if (S.session.dni === b.dni) S.session.dni = n;
+    Object.assign(b, { name: d.name.trim(), email: norm(d.email), dni: n, birth: d.birth });
+    ui.admin.person = n; ui.admin.edit = false;
+    auditAdd('Corrigió datos de un socio', b.name, `${antes.join(', ') || 'sin cambios'} · ${d.reason.trim()}`); save(); render(); toast('Datos corregidos. Quedó en el registro.');
+  },
+  anular(d) {
+    const [id, code] = curForm.dataset.v.split('|'), s = store(id), k = s.coupons.find(x => x.code === code);
+    if (!anulable(k)) return toast('No se puede anular: el cupón ya se usó o ya estaba anulado.');
+    cancelCoupon(s, k, d.reason.trim()); save(); render(); toast(`Canje anulado: cupón borrado en ${PLAT[s.platform].name} y ${nf(k.cost)} pts devueltos`);
+  },
+  arrReject(d) {
+    const r = S.requests.find(x => x.code === curForm.dataset.v);
+    r.status = 'rejected'; r.resolution = `Rechazado por ${S.session.email}: ${d.reason.trim()}`;
+    auditAdd('Rechazó un arrepentimiento', r.store || r.name, `${r.code} · ${d.reason.trim()}`); save(); render(); toast('Pedido rechazado. Le avisamos por email.');
+  },
+  prodSearch(d) { ui.prods = true; ui.prodQ = d.q.trim(); render() },
+  gift(d) {
+    const st = curStore(), g = st.catalog.find(p => p.id === ui.gift);
+    if (!g) return fail('Elegí el producto que vas a regalar');
+    if (!(g.price > 0)) return fail('Ese producto no tiene precio cargado');
+    if (!(+d.cost > 0)) return fail('El costo en puntos tiene que ser mayor a 0');
+    st.rewards.push({ id: 'r' + uid(), type: 'producto', name: (d.title.trim() || `${g.name} de regalo`).slice(0, 120), cost: Math.round(+d.cost), stock: null, active: true, productId: g.id, productName: g.name, productPrice: g.price, validDays: Math.min(365, Math.max(1, +d.validDays || 30)) });
+    ui.gift = null; ui.prods = null; ui.prodQ = ''; save(); render(); toast('Regalo agregado al catálogo de canjes');
   },
   forgot(d) {
     const id = d.id.replace(/\./g, '').trim(), role = ui.signup.role;
@@ -1432,6 +1841,7 @@ const forms = {
   simPurchase(d) {
     const st = curStore();
     if (!st.connected) return toast('La tienda está desconectada: la compra no suma puntos.');
+    if (st.suspended) return toast('La tienda está suspendida en ZIGEME: la compra no suma puntos.');
     let email = d.email, name;
     if (email === '__new') { name = NAMES[Math.floor(Math.random() * NAMES.length)]; email = name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(' ', '.') + Math.floor(Math.random() * 90 + 10) + '@gmail.com' }
     else name = custOf(st, email).name;
@@ -1441,26 +1851,32 @@ const forms = {
   buyerPurchase(d) {
     const b = buyer(), s = store(S.brandId);
     if (!s.connected) return toast('Esta tienda está desconectada: la compra no suma puntos.');
+    if (s.suspended) return toast('Esta tienda está suspendida en ZIGEME: la compra no suma puntos.');
     const r = purchase(s, { email: b.email, name: b.name, dniNum: b.dni, amount: +d.amount || 0 });
     save(); render(); toast(`Sumaste ${nf(r.p + r.bonus)} pts en ${esc(s.name)} y ${nf(r.gen)} pts ZIGEME${r.stamp ? ', y un sello en tu tarjeta' : ''}`);
   },
 };
 
+const SOPORTE_BLOCK = ['toggleReward', 'delReward', 'addTier', 'delTier', 'draw', 'disconnect', 'reconnect', 'creditBdays', 'removeLogo', 'addStore', 'pickProd', 'authorize'];
 document.addEventListener('click', e => {
   const stop = e.target.closest('[data-stop]');
   const el = e.target.closest('[data-act]');
   if (!el) return;
   if (stop && el.classList.contains('ov')) return;
   e.preventDefault();
+  if (S.session?.soporte && SOPORTE_BLOCK.includes(el.dataset.act)) return toast('Modo soporte: solo lectura. No se pueden hacer cambios.');
   acts[el.dataset.act]?.(el.dataset.v);
 });
 document.addEventListener('submit', e => {
   const f = e.target.closest('[data-form]'); if (!f) return;
+  if (S.session?.soporte && !['aSearch', 'prodSearch'].includes(f.dataset.form)) { e.preventDefault(); return toast('Modo soporte: solo lectura. No se pueden hacer cambios.') }
   e.preventDefault(); curForm = f;
   forms[f.dataset.form]?.(Object.fromEntries(new FormData(f)));
 });
 document.addEventListener('change', e => {
   if (e.target.dataset.change === 'switchStore') { S.session.storeId = e.target.value; save(); render() }
+  if (e.target.dataset.change === 'aFiltro') { ui.admin.filtro = e.target.value; render() }
+  if (S.session?.soporte && ['brandColor', 'logo'].includes(e.target.dataset.change)) { render(); return toast('Modo soporte: solo lectura. No se pueden hacer cambios.') }
   if (e.target.dataset.change === 'brandColor') { curStore().color = e.target.value; save(); render(); toast('Color actualizado') }
   if (e.target.dataset.change === 'logo') {
     const f = e.target.files?.[0]; if (!f) return;
