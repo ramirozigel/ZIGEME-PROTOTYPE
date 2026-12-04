@@ -239,6 +239,14 @@ button.li { cursor: pointer } button.li:hover { background: var(--sunk) }
 .wcard .qr { width: 74px; height: 74px; background: #fff; border-radius: 10px; padding: 6px }
 .wcard .qr svg { width: 100%; height: 100%; display: block }
 .wcard .wben { font-size: 0.85rem; font-weight: 500; line-height: 1.3 }
+.wcard .wben .bar { margin-top: 6px; height: 6px; background: rgb(255 255 255 / 0.28) } .wcard .wben .bar i { background: currentColor }
+.prize { background: var(--sun-soft); border-color: transparent; gap: 10px }
+.prize .ptop { display: flex; align-items: center; gap: 12px }
+.prize .pico { width: 42px; height: 42px; border-radius: 14px; background: var(--sun); color: var(--sun-ink); display: grid; place-items: center; font-size: 1.2rem; flex: 0 0 auto }
+.prize h3 { margin: 0; font-size: 1rem; line-height: 1.25 }
+.prize .bar { height: 10px; background: var(--surface) }
+.prize .pnums { display: flex; justify-content: space-between; gap: 8px; font-size: 0.8rem; color: var(--muted); font-weight: 600 }
+.li .bar { height: 5px; margin-top: 6px; max-width: 220px }
 .wbtns { display: flex; gap: 8px; flex-wrap: wrap }
 .wbtn { flex: 1 1 130px; min-width: 0; border: 0; border-radius: 12px; background: #000; color: #fff; padding: 8px 12px; font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; text-align: left; line-height: 1.1; white-space: nowrap }
 .wbtn small { display: block; font-size: 0.66rem; font-weight: 400; opacity: 0.85 }
@@ -668,6 +676,24 @@ function welcomeBox(s) {
   const w = s.welcome; if (!w?.active) return '';
   return `<div class="promo" style="background:var(--sun-soft)"><span class="k" style="color:var(--ink)">Cupón de bienvenida para socios ZIGEME</span><span style="font-weight:500">${w.pct}% off en tu primera compra en ${esc(s.name)}</span><div class="row" style="align-items:center;flex-wrap:nowrap"><span class="code" style="flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis">${esc(w.code)}</span><button class="btn sm pri" style="flex:0 0 auto" data-act="copy" data-v="${esc(w.code)}">Copiar</button></div><span class="small muted">Usalo en el checkout de ${esc(s.domain)}. Vale una vez.</span></div>`;
 }
+// Próximo premio: el canje más barato que todavía no alcanza; "listo" es el mejor que ya puede canjear.
+function nextPrize(s, pts) {
+  const rw = s.rewards.filter(r => r.active && r.stock !== 0);
+  const next = rw.filter(r => r.cost > pts).sort((a, z) => a.cost - z.cost)[0] || null;
+  const listo = rw.filter(r => r.cost <= pts).sort((a, z) => z.cost - a.cost)[0] || null;
+  return { next, listo, pct: next ? Math.max(3, Math.min(100, Math.round(pts / next.cost * 100))) : 100 };
+}
+const progBar = (pct, label) => `<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${label}"><i style="width:${pct}%"></i></div>`;
+function prizeCard(s, pts, canRedeem) {
+  const { next, listo, pct } = nextPrize(s, pts);
+  if (!next && !listo) return '';
+  return `<section class="card prize">
+    <div class="ptop"><span class="pico" aria-hidden="true">🎁</span><div style="min-width:0"><span class="eyebrow">${listo ? '¡Ya podés canjear!' : 'Tu próximo premio'}</span><h3>${esc((listo || next).name)}</h3></div></div>
+    ${listo ? `<div class="row" style="align-items:center"><span class="small" style="flex:1 1 160px">${next ? `Y si seguís sumando, te faltan <b>${nf(next.cost - pts)} pts</b> para <b>${esc(next.name)}</b>.` : 'Ya alcanzaste el premio más grande de esta marca.'}</span>${canRedeem ? `<button class="btn sm pri" data-act="redeem" data-v="${listo.id}">Canjear</button>` : ''}</div>`
+      : `${progBar(pct, `${pct}% del camino al próximo premio`)}
+    <div class="pnums"><span>Tenés ${nf(pts)} pts</span><span>Te faltan ${nf(next.cost - pts)} de ${nf(next.cost)}</span></div>`}
+  </section>`;
+}
 function cardData(b, key) {
   if (key === 'zigeme') {
     const brands = buyerBrands(b); const total = brands.reduce((a, s) => a + custFor(s, b).points, 0);
@@ -677,7 +703,7 @@ function cardData(b, key) {
   const avail = s.rewards.filter(r => r.active && r.cost <= c.points && r.stock !== 0).sort((a, z) => z.cost - a.cost)[0];
   const next = s.rewards.filter(r => r.active && r.cost > c.points).sort((a, z) => a.cost - z.cost)[0];
   return { key, bg: s.color, fg: '#fff', logo: s.logo ? `<span class="wlogo" style="flex:0 1 auto"><img src="${s.logo}" alt="${esc(s.name)}"></span>` : `<span class="mono-av" style="background:rgb(255 255 255 / .2);width:36px;height:36px;border-radius:11px">${esc(s.name[0])}</span>`, name: s.logo ? '' : esc(s.name), lbl: `Nivel ${esc(t.name)}${t.mult !== 1 ? ` · x${t.mult}` : ''}`, big: nf(c.points), unit: 'pts',
-    ben: avail ? `<span class="wlbl" style="display:block">Descuento disponible</span>${esc(avail.name)}` : next ? `<span class="wlbl" style="display:block">Próximo descuento</span>${esc(next.name)} · faltan ${nf(next.cost - c.points)} pts` : 'Sumá puntos con cada compra' };
+    ben: avail ? `<span class="wlbl" style="display:block">Premio disponible</span>${esc(avail.name)}` : next ? `<span class="wlbl" style="display:block">Próximo premio</span>${esc(next.name)} · faltan ${nf(next.cost - c.points)} pts${progBar(nextPrize(s, c.points).pct, 'Progreso al próximo premio')}` : 'Sumá puntos con cada compra' };
 }
 function walletCard(b, key) {
   const d = cardData(b, key);
@@ -1455,7 +1481,7 @@ function viewBuyer() {
       <section class="home">
         <div class="sec">Tus marcas <span class="ej">Marcas de ejemplo</span></div>
         ${brands.map(s => { const c = custFor(s, b), t = tierOf(s, c.lifetime), nt = nextTier(s, c.lifetime);
-          return `<button class="li" data-act="openBrand" data-v="${s.id}">${av(s)}<div><b>${esc(s.name)}</b><span class="s">${esc(t.name)}${nt ? ` · ${nf(nt.min - c.lifetime)} para ${esc(nt.name)}` : ' · nivel máximo'}</span></div><strong>${nf(c.points)}</strong></button>` }).join('') || '<p class="muted small">Todavía no sumaste en ninguna marca.</p>'}
+          return `<button class="li" data-act="openBrand" data-v="${s.id}">${av(s)}<div><b>${esc(s.name)}</b>${(() => { const p = nextPrize(s, c.points); return `<span class="s">${p.listo ? `🎁 Ya podés canjear: ${esc(p.listo.name)}` : p.next ? `Te faltan ${nf(p.next.cost - c.points)} pts para ${esc(p.next.name)}` : `Nivel ${esc(t.name)}`}</span>${p.next && !p.listo ? progBar(p.pct, 'Progreso al próximo premio') : ''}` })()}</div><strong>${nf(c.points)}</strong></button>` }).join('') || '<p class="muted small">Todavía no sumaste en ninguna marca.</p>'}
         <button class="li" data-act="btab" data-v="tiendas" style="border:0"><span class="mono-av" style="background:var(--sunk);color:var(--ink)">+</span><div><b>Sumá en más marcas</b><span class="s">Comprá con ${esc(b.email)} en cualquier tienda adherida</span></div><strong></strong></button>
       </section>
       ${brands.some(s => hasStamps(s) && (custFor(s, b).stamps || 0) > 0) ? `<section class="home stack" style="gap:10px">
@@ -1477,6 +1503,7 @@ function viewBrand(b, s) {
   const coupons = s.coupons.filter(k => norm(k.email) === norm(c.email));
   return `${appbar(esc(s.name), 'closeBrand')}<main class="buyer wrap">
     <section class="stack" style="gap:10px">${walletCard(b, s.id)}${c.isNew ? '' : walletBtns(b, s.id)}</section>
+    ${prizeCard(s, c.points, !c.isNew)}
     ${hasStamps(s) ? `<section class="stack" style="gap:10px">${stampCard(s, c.stamps || 0, { action: !c.isNew })}</section>` : ''}
     <section class="card">
       ${c.isNew ? welcomeBox(s) : ''}
