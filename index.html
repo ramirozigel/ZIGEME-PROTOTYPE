@@ -319,6 +319,7 @@ button.li { cursor: pointer } button.li:hover { background: var(--sunk) }
 .stampcard .st-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px }
 .stampcard .st { aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgb(34 38 75 / 0.35); display: grid; place-items: center; font-weight: 800; font-size: 0.8rem; color: rgb(34 38 75 / 0.5); background: rgb(255 255 255 / 0.35) }
 .stampcard .st.on { border: 0; background: #22264b; color: #ffcf3f; font-size: 1rem; transform: rotate(-8deg) }
+.stampcard .st.on { --logo-z: #ffcf3f; --logo-pt: #ff7a59 }
 .stampcard .st.last { border-style: solid }
 .stampcard .st svg { width: 55%; height: 55%; fill: none; stroke: currentColor; stroke-width: 1.8 }
 .stampcard .small { color: #22264b; opacity: .85 }
@@ -624,7 +625,7 @@ function stampCard(s, have, opts = {}) {
   const c = s.stamps, n = c.needed, full = have >= n, on = Math.min(have, n);
   return `<div class="stampcard">
     <div class="st-top"><div style="display:flex;align-items:center;gap:10px">${av(s)}<div><span class="lbl">Tarjeta de sellos</span><b>${esc(s.name)}</b></div></div><b>${on}/${n}</b></div>
-    <div class="st-grid" role="img" aria-label="${on} de ${n} sellos">${Array.from({ length: n }, (_, i) => `<span class="st ${i < on ? 'on' : ''} ${i === n - 1 ? 'last' : ''}">${i < on ? 'Z' : i === n - 1 ? svg('gift') : i + 1}</span>`).join('')}</div>
+    <div class="st-grid" role="img" aria-label="${on} de ${n} sellos">${Array.from({ length: n }, (_, i) => `<span class="st ${i < on ? 'on' : ''} ${i === n - 1 ? 'last' : ''}">${i < on ? zMark(18) : i === n - 1 ? svg('gift') : i + 1}</span>`).join('')}</div>
     <span class="small">${full ? `¡Completaste la tarjeta! Canjeala por: <b>${esc(c.title)}</b>` : `Un sello por cada compra${c.min > 0 ? ` desde <b>${ars(c.min)}</b>` : ''} (sin contar el envío). Con ${n} sellos te llevás: <b>${esc(c.title || 'el premio')}</b>`}</span>
     ${opts.action && full ? `<div><button class="btn pri" style="background:#22264b;color:#ffcf3f" data-act="stampRedeem" data-v="${s.id}">Canjear tarjeta</button></div>` : ''}
   </div>`;
