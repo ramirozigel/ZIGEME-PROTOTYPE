@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ZIGEME</title>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgcng9IjIyIiBmaWxsPSIjZmZjZjNmIi8+PHBhdGggZD0iTTI3IDI5SDcxTDMwIDcxSDU2IiBmaWxsPSJub25lIiBzdHJva2U9IiMyMjI2NGIiIHN0cm9rZS13aWR0aD0iMTQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjczIiBjeT0iNzEiIHI9IjguNSIgZmlsbD0iI2UwNTUzYSIvPjwvc3ZnPgo=">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
@@ -48,8 +49,13 @@ button { cursor: pointer }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--surface) }
 .top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--surface); border-bottom: 1px solid var(--line) }
 .top-in { display: flex; align-items: center; gap: 12px; padding-block: 10px; flex-wrap: wrap; max-width: 1200px; margin: 0 auto }
-.logo { font-family: var(--f-display); font-weight: 800; font-size: 1.35rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px }
-.logo-dot { width: 26px; height: 26px; border-radius: 50%; background: var(--sun); display: grid; place-items: center; color: var(--sun-ink); font-size: 0.75rem; font-weight: 800 }
+.logo { font-family: var(--f-display); font-weight: 800; font-size: 1.35rem; letter-spacing: 0.02em; line-height: 1; display: flex; align-items: center; gap: 8px }
+/* Logo "Z con punto": azul y coral sobre claro, amarillo y coral sobre oscuro; siempre azul sobre el amarillo. */
+:root { --logo-z: var(--accent); --logo-pt: var(--pop) }
+.auth-intro, .sunhero, .on-sun { --logo-z: #22264b; --logo-pt: #e0553a }
+.zmark { display: block; flex: none } .zmark path { stroke: var(--logo-z) } .zmark circle { fill: var(--logo-pt) }
+.logo-txt { display: inline-flex; align-items: baseline }
+.logo-pt { display: inline-block; width: 0.25em; height: 0.25em; border-radius: 50%; background: var(--logo-pt); margin-left: 0.09em }
 .tag-proto { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; background: var(--sun-soft); color: var(--ink); padding: 2px 8px; border-radius: 99px }
 .top-sp { flex: 1 }
 .who { font-size: 0.85rem; color: var(--muted) }
@@ -313,6 +319,7 @@ button.li { cursor: pointer } button.li:hover { background: var(--sunk) }
 .stampcard .st-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px }
 .stampcard .st { aspect-ratio: 1; border-radius: 50%; border: 2px dashed rgb(34 38 75 / 0.35); display: grid; place-items: center; font-weight: 800; font-size: 0.8rem; color: rgb(34 38 75 / 0.5); background: rgb(255 255 255 / 0.35) }
 .stampcard .st.on { border: 0; background: #22264b; color: #ffcf3f; font-size: 1rem; transform: rotate(-8deg) }
+.stampcard .st.on { --logo-z: #ffcf3f; --logo-pt: #ff7a59 }
 .stampcard .st.last { border-style: solid }
 .stampcard .st svg { width: 55%; height: 55%; fill: none; stroke: currentColor; stroke-width: 1.8 }
 .stampcard .small { color: #22264b; opacity: .85 }
@@ -351,6 +358,12 @@ button.adm-row { cursor: pointer } button.adm-row:hover { background: var(--sunk
 <div id="app"></div>
 
 <script>
+// Logo de ZIGEME "Z con punto" (mismo dibujo que zigeme-server/web/marca).
+const zMark = w => `<svg class="zmark" width="${w}" height="${Math.round(w * 66 / 72)}" viewBox="14 18 72 66" aria-hidden="true"><path d="M22 26H72L26 74H58" fill="none" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/><circle cx="76" cy="74" r="9"/></svg>`;
+const logoFull = (px, style = '') => `<span class="logo" style="font-size:${px}px;gap:${Math.round(px * 0.36)}px;${style}">${zMark(Math.round(px * 0.78))}<span class="logo-txt">ZIGEME<i class="logo-pt"></i></span></span>`;
+const LOGO_URI = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0yMCAtNzIwLjAgNTQwNiA3NDAiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iWklHRU1FIj48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIC03MDAuMCkgc2NhbGUoMTAuNjA2MSkgdHJhbnNsYXRlKC0xNCAtMTgpIj48cGF0aCBkPSJNMjIgMjZINzJMMjYgNzRINTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzIyMjY0YiIgc3Ryb2tlLXdpZHRoPSIxNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PGNpcmNsZSBjeD0iNzYiIGN5PSI3NCIgcj0iOSIgZmlsbD0iI2UwNTUzYSIvPjwvZz48cGF0aCB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxMDE0IDApIiBmaWxsPSIjMjIyNjRiIiBkPSJNNjIgMFE1MiAwIDQ0LjAgLTcuNVEzNiAtMTUgMzYgLTI2Vi0xNDdRMzYgLTE2MSA0Mi4wIC0xNzAuMFE0OCAtMTc5IDUxIC0xODNMMzUzIC01MjRINzJRNjEgLTUyNCA1My41IC01MzEuNVE0NiAtNTM5IDQ2IC01NTBWLTY3NFE0NiAtNjg1IDUzLjUgLTY5Mi41UTYxIC03MDAgNzIgLTcwMEg1OThRNjA5IC03MDAgNjE3LjAgLTY5Mi41UTYyNSAtNjg1IDYyNSAtNjc0Vi01NTVRNjI1IC01NDQgNjIxLjAgLTUzNS41UTYxNyAtNTI3IDYxMiAtNTIxTDMyMyAtMTc4SDYxMVE2MjIgLTE3OCA2MjkuNSAtMTcwLjVRNjM3IC0xNjMgNjM3IC0xNTJWLTI2UTYzNyAtMTUgNjI5LjUgLTcuNVE2MjIgMCA2MTEgMFogTTc4MC4wIDBRNzcwLjAgMCA3NjIuMCAtNy41UTc1NC4wIC0xNSA3NTQuMCAtMjZWLTY3NFE3NTQuMCAtNjg1IDc2Mi4wIC02OTIuNVE3NzAuMCAtNzAwIDc4MC4wIC03MDBIOTUwLjBROTYxLjAgLTcwMCA5NjguNSAtNjkyLjVROTc2LjAgLTY4NSA5NzYuMCAtNjc0Vi0yNlE5NzYuMCAtMTUgOTY4LjUgLTcuNVE5NjEuMCAwIDk1MC4wIDBaIE0xNDI1LjAgMTBRMTMyNi4wIDEwIDEyNTUuMCAtMjAuNVExMTg0LjAgLTUxIDExNDQuMCAtMTEyLjBRMTEwNC4wIC0xNzMgMTEwMS4wIC0yNjNRMTEwMC4wIC0zMDUgMTEwMC4wIC0zNTMuNVExMTAwLjAgLTQwMiAxMTAxLjAgLTQ0NVExMTA0LjAgLTUzMiAxMTQ0LjUgLTU5MS4wUTExODUuMCAtNjUwIDEyNTcuMCAtNjgwLjBRMTMyOS4wIC03MTAgMTQyNS4wIC03MTBRMTUwMi4wIC03MTAgMTU2Mi4wIC02OTIuMFExNjIyLjAgLTY3NCAxNjY0LjUgLTY0My4wUTE3MDcuMCAtNjEyIDE3MjkuNSAtNTczLjVRMTc1Mi4wIC01MzUgMTc1My4wIC00OTRRMTc1My4wIC00ODUgMTc0Ni41IC00NzkuMFExNzQwLjAgLTQ3MyAxNzMxLjAgLTQ3M0gxNTQ3LjBRMTUzNy4wIC00NzMgMTUzMS4wIC00NzYuMFExNTI1LjAgLTQ3OSAxNTIwLjAgLTQ4NVExNTE1LjAgLTQ5NSAxNTA0LjUgLTUwOC4wUTE0OTQuMCAtNTIxIDE0NzUuMCAtNTMwLjVRMTQ1Ni4wIC01NDAgMTQyNS4wIC01NDBRMTM3OC4wIC01NDAgMTM1Mi4wIC01MTYuMFExMzI2LjAgLTQ5MiAxMzI0LjAgLTQ0MFExMzIxLjAgLTM1NiAxMzI0LjAgLTI2OFExMzI2LjAgLTIxMSAxMzUzLjUgLTE4NS41UTEzODEuMCAtMTYwIDE0MjguMCAtMTYwUTE0NTkuMCAtMTYwIDE0ODMuNSAtMTcwLjBRMTUwOC4wIC0xODAgMTUyMi4wIC0yMDEuNVExNTM2LjAgLTIyMyAxNTM2LjAgLTI1N1YtMjY3SDE0NjUuMFExNDU0LjAgLTI2NyAxNDQ2LjUgLTI3NS4wUTE0MzkuMCAtMjgzIDE0MzkuMCAtMjkzVi0zODZRMTQzOS4wIC0zOTcgMTQ0Ni41IC00MDQuNVExNDU0LjAgLTQxMiAxNDY1LjAgLTQxMkgxNzI4LjBRMTczOS4wIC00MTIgMTc0Ny4wIC00MDQuNVExNzU1LjAgLTM5NyAxNzU1LjAgLTM4NlYtMjY0UTE3NTUuMCAtMTc2IDE3MTMuMCAtMTE1LjBRMTY3MS4wIC01NCAxNTk3LjAgLTIyLjBRMTUyMy4wIDEwIDE0MjUuMCAxMFogTTE5MDIuMCAwUTE4OTIuMCAwIDE4ODQuMCAtNy41UTE4NzYuMCAtMTUgMTg3Ni4wIC0yNlYtNjc0UTE4NzYuMCAtNjg1IDE4ODQuMCAtNjkyLjVRMTg5Mi4wIC03MDAgMTkwMi4wIC03MDBIMjM5Mi4wUTI0MDMuMCAtNzAwIDI0MTEuMCAtNjkyLjVRMjQxOS4wIC02ODUgMjQxOS4wIC02NzRWLTU1NlEyNDE5LjAgLTU0NiAyNDExLjAgLTUzOC4wUTI0MDMuMCAtNTMwIDIzOTIuMCAtNTMwSDIwODMuMFYtNDMxSDIzNzAuMFEyMzgxLjAgLTQzMSAyMzg5LjAgLTQyMy41UTIzOTcuMCAtNDE2IDIzOTcuMCAtNDA1Vi0yOTdRMjM5Ny4wIC0yODYgMjM4OS4wIC0yNzguNVEyMzgxLjAgLTI3MSAyMzcwLjAgLTI3MUgyMDgzLjBWLTE3MEgyNDAwLjBRMjQxMS4wIC0xNzAgMjQxOS4wIC0xNjIuMFEyNDI3LjAgLTE1NCAyNDI3LjAgLTE0M1YtMjZRMjQyNy4wIC0xNSAyNDE5LjAgLTcuNVEyNDExLjAgMCAyNDAwLjAgMFogTTI1NzYuMCAwUTI1NjUuMCAwIDI1NTcuMCAtNy41UTI1NDkuMCAtMTUgMjU0OS4wIC0yNlYtNjc0UTI1NDkuMCAtNjg1IDI1NTcuMCAtNjkyLjVRMjU2NS4wIC03MDAgMjU3Ni4wIC03MDBIMjcwOS4wUTI3MjcuMCAtNzAwIDI3MzYuMCAtNjkwLjBRMjc0NS4wIC02ODAgMjc0OC4wIC02NzZMMjkwOC4wIC0zOThMMzA2OC4wIC02NzZRMzA3MS4wIC02ODAgMzA4MC4wIC02OTAuMFEzMDg5LjAgLTcwMCAzMTA3LjAgLTcwMEgzMjQwLjBRMzI1MS4wIC03MDAgMzI1OC41IC02OTIuNVEzMjY2LjAgLTY4NSAzMjY2LjAgLTY3NFYtMjZRMzI2Ni4wIC0xNSAzMjU4LjUgLTcuNVEzMjUxLjAgMCAzMjQwLjAgMEgzMDkwLjBRMzA3OS4wIDAgMzA3MS41IC03LjVRMzA2NC4wIC0xNSAzMDY0LjAgLTI2Vi0zNTBMMjk3NC4wIC0xOTJRMjk2OS4wIC0xODQgMjk2MS4wIC0xNzYuMFEyOTUzLjAgLTE2OCAyOTM4LjAgLTE2OEgyODc3LjBRMjg2My4wIC0xNjggMjg1NS4wIC0xNzYuMFEyODQ3LjAgLTE4NCAyODQyLjAgLTE5MkwyNzUyLjAgLTM1MFYtMjZRMjc1Mi4wIC0xNSAyNzQ0LjUgLTcuNVEyNzM3LjAgMCAyNzI2LjAgMFogTTM0MzcuMCAwUTM0MjcuMCAwIDM0MTkuMCAtNy41UTM0MTEuMCAtMTUgMzQxMS4wIC0yNlYtNjc0UTM0MTEuMCAtNjg1IDM0MTkuMCAtNjkyLjVRMzQyNy4wIC03MDAgMzQzNy4wIC03MDBIMzkyNy4wUTM5MzguMCAtNzAwIDM5NDYuMCAtNjkyLjVRMzk1NC4wIC02ODUgMzk1NC4wIC02NzRWLTU1NlEzOTU0LjAgLTU0NiAzOTQ2LjAgLTUzOC4wUTM5MzguMCAtNTMwIDM5MjcuMCAtNTMwSDM2MTguMFYtNDMxSDM5MDUuMFEzOTE2LjAgLTQzMSAzOTI0LjAgLTQyMy41UTM5MzIuMCAtNDE2IDM5MzIuMCAtNDA1Vi0yOTdRMzkzMi4wIC0yODYgMzkyNC4wIC0yNzguNVEzOTE2LjAgLTI3MSAzOTA1LjAgLTI3MUgzNjE4LjBWLTE3MEgzOTM1LjBRMzk0Ni4wIC0xNzAgMzk1NC4wIC0xNjIuMFEzOTYyLjAgLTE1NCAzOTYyLjAgLTE0M1YtMjZRMzk2Mi4wIC0xNSAzOTU0LjAgLTcuNVEzOTQ2LjAgMCAzOTM1LjAgMFoiLz48Y2lyY2xlIGN4PSI1MjMxIiBjeT0iLTEyNSIgcj0iMTI1IiBmaWxsPSIjZTA1NTNhIi8+PC9zdmc+';
+const ICONO_URI = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgZmlsbD0iI2ZmY2YzZiIvPjxwYXRoIGQ9Ik0yOSAzMUg2OUwzMSA2OUg1NyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMjIyNjRiIiBzdHJva2Utd2lkdGg9IjEyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz48Y2lyY2xlIGN4PSI3MiIgY3k9IjY5IiByPSI3IiBmaWxsPSIjZTA1NTNhIi8+PC9zdmc+Cg==';
+
 /* ================= Datos simulados ================= */
 const TODAY = '2026-12-02';
 const KEY = 'zigeme-ejemplos-v6';
@@ -612,7 +625,7 @@ function stampCard(s, have, opts = {}) {
   const c = s.stamps, n = c.needed, full = have >= n, on = Math.min(have, n);
   return `<div class="stampcard">
     <div class="st-top"><div style="display:flex;align-items:center;gap:10px">${av(s)}<div><span class="lbl">Tarjeta de sellos</span><b>${esc(s.name)}</b></div></div><b>${on}/${n}</b></div>
-    <div class="st-grid" role="img" aria-label="${on} de ${n} sellos">${Array.from({ length: n }, (_, i) => `<span class="st ${i < on ? 'on' : ''} ${i === n - 1 ? 'last' : ''}">${i < on ? 'Z' : i === n - 1 ? svg('gift') : i + 1}</span>`).join('')}</div>
+    <div class="st-grid" role="img" aria-label="${on} de ${n} sellos">${Array.from({ length: n }, (_, i) => `<span class="st ${i < on ? 'on' : ''} ${i === n - 1 ? 'last' : ''}">${i < on ? zMark(18) : i === n - 1 ? svg('gift') : i + 1}</span>`).join('')}</div>
     <span class="small">${full ? `¡Completaste la tarjeta! Canjeala por: <b>${esc(c.title)}</b>` : `Un sello por cada compra${c.min > 0 ? ` desde <b>${ars(c.min)}</b>` : ''} (sin contar el envío). Con ${n} sellos te llevás: <b>${esc(c.title || 'el premio')}</b>`}</span>
     ${opts.action && full ? `<div><button class="btn pri" style="background:#22264b;color:#ffcf3f" data-act="stampRedeem" data-v="${s.id}">Canjear tarjeta</button></div>` : ''}
   </div>`;
@@ -672,7 +685,7 @@ function render() {
   <div class="stage">
     <aside class="aside">
       <div class="desc stack" style="gap:10px">
-        <div class="logo"><span class="logo-dot">Z</span>ZIGEME</div>
+        ${logoFull(26)}
         <span class="tag-proto" style="justify-self:start">Prototipo · datos simulados</span>
         <h1>Así se ve ZIGEME en el celular</h1>
         <p class="note small"><b>Marcas de ejemplo.</b> TIFOX, Elite Sport, Morph, TiendaVGO, Bensimon y Playmobil aparecen solo para ilustrar. No están adheridas a ZIGEME y los datos, puntos y premios son inventados.</p>
@@ -770,7 +783,7 @@ function prizeCard(s, pts, canRedeem) {
 function cardData(b, key) {
   if (key === 'zigeme') {
     const brands = buyerBrands(b); const total = brands.reduce((a, s) => a + custFor(s, b).points, 0);
-    return { key, bg: 'var(--sun)', fg: '#22264b', logo: '<span class="logo-dot" style="background:#22264b;color:#ffcf3f">Z</span>', name: 'ZIGEME', lbl: 'Tarjeta de socio', big: nf(genOf(b)), unit: 'pts ZIGEME', ben: `Más ${nf(total)} pts en tus ${brands.length} marca${brands.length === 1 ? '' : 's'}.<br><span style="opacity:.75">Socio ${dni(b.dni)}</span>` };
+    return { key, bg: 'var(--sun)', fg: '#22264b', logo: `<span class="on-sun" style="display:grid;place-items:center">${zMark(30)}</span>`, name: 'ZIGEME', lbl: 'Tarjeta de socio', big: nf(genOf(b)), unit: 'pts ZIGEME', ben: `Más ${nf(total)} pts en tus ${brands.length} marca${brands.length === 1 ? '' : 's'}.<br><span style="opacity:.75">Socio ${dni(b.dni)}</span>` };
   }
   const s = store(key), c = custFor(s, b) || { points: 0, lifetime: 0 }, lv = levelOf(s, c);
   const avail = s.rewards.filter(r => r.active && r.cost <= c.points && r.stock !== 0).sort((a, z) => z.cost - a.cost)[0];
@@ -841,7 +854,7 @@ function viewAuth() {
   return `
   <main class="auth wrap">
     ${su ? appbar({ tienda: 'Alta de comercio', verify: 'Verificar email', forgot: 'Recuperar clave', forgotSent: 'Recuperar clave', reset: 'Clave nueva', tn: 'Entrar con Tienda Nube', admin: 'Administrador' }[su.kind] || 'Crear cuenta', 'cancelSignup') : `<section class="auth-intro">
-      <div class="logo" style="color:#22264b;font-size:3rem;gap:12px;letter-spacing:-0.01em;line-height:1"><span class="logo-dot" style="background:#22264b;color:#ffcf3f;width:52px;height:52px;font-size:1.5rem">Z</span>ZIGEME</div>
+      ${logoFull(44, 'color:#22264b')}
       <h1>Una tarjeta, todas tus marcas.</h1>
       <p class="muted" style="font-size:1.05rem">Sumá puntos en cada marca adherida y canjealos por descuentos y sorteos.</p>
     </section>`}
@@ -1026,7 +1039,7 @@ function viewSeller() {
   const co = company(), st = curStore();
   if (ui.signup?.addMode) return `${appbar('Agregar tienda', 'cancelSignup')}<main class="auth wrap"><p class="muted small">Cada tienda tiene su propio programa: reglas, canjes, niveles y sorteos.</p><section class="stack">${viewSellerSignup()}</section></main>`;
   const v = { resumen: sResumen, reglas: sReglas, canjes: sCanjes, niveles: sNiveles, sorteos: sSorteos, clientes: sClientes, tienda: sTienda }[S.view] || sResumen;
-  const top = `<header class="appbar" style="flex-wrap:wrap"><span class="logo-dot">Z</span><select id="store-switch" data-change="switchStore" aria-label="Tienda" style="flex:1;font-weight:700">${co.storeIds.map(id => { const s = store(id); return `<option value="${id}" ${id === st.id ? 'selected' : ''}>${esc(s.name)} · ${PLAT[s.platform].name}${s.suspended ? ' (suspendida)' : ''}</option>` }).join('')}</select><button class="avatar" data-act="nav" data-v="tienda" aria-label="Tienda y vinculación" title="Marcas de ejemplo">${svg('store').replace('<svg', '<svg style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8"')}</button></header>`;
+  const top = `<header class="appbar" style="flex-wrap:wrap">${zMark(30)}<select id="store-switch" data-change="switchStore" aria-label="Tienda" style="flex:1;font-weight:700">${co.storeIds.map(id => { const s = store(id); return `<option value="${id}" ${id === st.id ? 'selected' : ''}>${esc(s.name)} · ${PLAT[s.platform].name}${s.suspended ? ' (suspendida)' : ''}</option>` }).join('')}</select><button class="avatar" data-act="nav" data-v="tienda" aria-label="Tienda y vinculación" title="Marcas de ejemplo">${svg('store').replace('<svg', '<svg style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8"')}</button></header>`;
   const body = S.view === 'reglas' || S.view === 'niveles' ? sReglas(st) + stampForm(st) + sWelcome(st) + sEmailCompra(st) + sNiveles(st) : v(st, co);
   const aviso = (S.session.soporte ? `<div class="soporte-bar" role="status"><span><b>Modo soporte</b> · solo lectura</span><button class="btn" data-act="salirSoporte">Volver al administrador</button></div>` : '')
     + (st.suspended ? '<div class="suspendida" role="status"><b>Tu tienda está suspendida en ZIGEME.</b> Tus clientes no suman puntos ni la ven en la app. Comunicate con ZIGEME para reactivarla.</div>' : '');
@@ -1216,7 +1229,7 @@ const MAIL = (() => {
 
     const filaPremio = (w) => `<tr><td style="padding:10px 0;border-top:1px solid ${LINEA}">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-        <td width="44" valign="middle">${circulo(w.zigeme ? 'Z' : '★', w.zigeme ? TINTA : SOL, w.zigeme ? SOL : TINTA, 34, 15)}</td>
+        <td width="44" valign="middle">${w.zigeme ? `<img src="${ICONO_URI}" width="34" height="34" alt="ZIGEME" style="display:block;border:0;border-radius:8px">` : circulo('★', SOL, TINTA, 34, 15)}</td>
         <td valign="middle" style="font-size:15px;color:${TINTA};font-weight:600">${esc(w.titulo)}<div style="font-size:12px;color:${GRIS};font-weight:400">${w.zigeme ? 'Premio ZIGEME' : `Premio de ${esc(d.tienda.nombre)}`}</div></td>
         <td valign="middle" align="right" style="font-size:14px;font-weight:800;color:${TINTA};white-space:nowrap">${nf(w.puntos)} pts</td>
       </tr></table></td></tr>`;
@@ -1268,8 +1281,7 @@ const MAIL = (() => {
     <tr><td>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
         <td valign="middle"><table role="presentation" cellpadding="0" cellspacing="0"><tr>
-          <td valign="middle">${circulo('Z', SOL, TINTA, 30, 14)}</td>
-          <td valign="middle" style="padding-left:8px;font-size:22px;font-weight:800;letter-spacing:.02em;color:${TINTA}">ZIGEME</td></tr></table></td>
+          <td valign="middle"><img src="${LOGO_URI}" width="140" height="19" alt="ZIGEME" style="display:block;border:0"></td></tr></table></td>
         <td valign="middle" align="right"><table role="presentation" cellpadding="0" cellspacing="0" align="right"><tr>${pastilla(esc(d.tienda.nombre), color, sobre, '5px 12px', 12)}</tr></table></td>
       </tr></table>
     </td></tr>
@@ -1577,7 +1589,7 @@ function viewBuyer() {
   const bdays = b.birth ? brands.filter(s => s.rules.puntosCumple) : [];
   return `<main class="buyer wrap">
     <section class="sunhero">
-      <div class="row"><span class="logo" style="color:#22264b">ZIGEME</span><span class="top-sp"></span><button class="avatar" data-act="btab" data-v="cuenta">${esc(b.name.split(' ').map(x => x[0]).join('').slice(0, 2))}</button></div>
+      <div class="row">${logoFull(22, 'color:#22264b')}<span class="top-sp"></span><button class="avatar" data-act="btab" data-v="cuenta">${esc(b.name.split(' ').map(x => x[0]).join('').slice(0, 2))}</button></div>
       <p style="font-weight:500">Hola ${esc(b.name.split(' ')[0])}, tus puntos</p>
       <div class="bal">${nf(total)} <small>pts en ${brands.length} marca${brands.length === 1 ? '' : 's'}</small></div>
       <p class="small" style="font-weight:500;margin-top:-6px">+ ${nf(genOf(b))} pts ZIGEME de compras online</p>
