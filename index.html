@@ -973,6 +973,20 @@ function helpCard(quien) {
     <p class="small muted">${quien === 'comercio' ? 'Consultas sobre tu tienda, cupones o puntos de tus clientes' : 'Consultas sobre tus puntos, cupones o tu cuenta'}: escribinos a <b>${SOPORTE}</b>.</p>
     <div class="acts" style="justify-content:start"><button class="btn sm pri" data-act="mailSoporte">Escribir a soporte</button><button class="btn sm" data-act="pub" data-v="ayuda">Ver ayuda</button>${quien === 'cliente' ? '<button class="btn sm" data-act="pub" data-v="arrepentimiento">Botón de arrepentimiento</button>' : ''}</div></div>`;
 }
+// Borrar la cuenta (lo piden App Store y Google Play). Se confirma con la clave.
+function viewBorrar(b, brands) {
+  const total = brands.reduce((a, s) => a + custFor(s, b).points, 0) + genOf(b);
+  return `${appbar('Borrar mi cuenta', 'noBorrar')}<main class="buyer wrap">
+    <div class="card"><h3>Qué perdés</h3>
+      <p>Se borran tus datos y ${total > 0 ? `tus <b>${nf(total)} puntos</b>` : 'tus puntos'}, sellos y niveles en todas las marcas. No se puede deshacer.</p>
+      <p class="small muted">Los cupones que ya canjeaste siguen sirviendo hasta que venzan, pero no los vas a ver más acá. Copiá los códigos antes.</p></div>
+    <form class="card" data-form="borrar">
+      <label class="f">Tu clave, para confirmar que sos vos<input name="pass" type="password" required autocomplete="current-password"></label>
+      <button class="btn danger">Borrar mi cuenta para siempre</button>
+      <button type="button" class="btn" data-act="noBorrar">No, quiero conservarla</button>
+    </form>
+    <p class="small muted">Demo: la clave es demo1234. Para recuperar la cuenta de ejemplo, tocá Supuestos y Reiniciar demo.</p></main>`;
+}
 // Páginas públicas (sin login): Ayuda y Botón de arrepentimiento (Res. 424/2020).
 function viewPub() {
   const pg = ui.pub, err = ui.err ? `<p class="err">${esc(ui.err)}</p>` : '';
@@ -1602,11 +1616,14 @@ function viewBuyer() {
   if (ui.btab === 'tiendas') return viewDirectory(b);
   if (ui.btab === 'tarjetas') return viewCards(b);
   const brands = buyerBrands(b);
+  if (ui.btab === 'cuenta' && ui.borrar) return viewBorrar(b, brands);
   if (ui.btab === 'cuenta') return `${appbar('Mi cuenta')}<main class="buyer wrap"><div class="card"><div class="tbl-wrap"><table><tbody>
       <tr><th>Nombre</th><td>${esc(b.name)}</td></tr><tr><th>DNI</th><td class="mono">${dni(b.dni)}</td></tr><tr><th>Email</th><td>${esc(b.email)}</td></tr><tr><th>Cumpleaños</th><td>${b.birth ? fbday(b.birth) : '–'}</td></tr><tr><th>Marcas donde sumás</th><td>${brands.length}</td></tr>
     </tbody></table></div></div>
     <div class="card"><h3>Emails</h3><label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-act="toggleResumen" ${b.sinResumen ? '' : 'checked'} style="width:auto">Resumen de puntos el día después de cada compra</label><p class="small muted">Te contamos cuántos puntos sumaste, cuántos tenés y qué podés canjear. Los emails de seguridad te llegan igual.</p></div>
-    ${helpCard('cliente')}${themePicker()}${helpLinks()}</main>`;
+    ${helpCard('cliente')}${themePicker()}${helpLinks()}
+    <button class="btn" data-act="logout">Salir</button>
+    <button class="btn ghost danger" data-act="borrar">Borrar mi cuenta</button></main>`;
   const total = brands.reduce((a, s) => a + custFor(s, b).points, 0);
   const raffles = brands.flatMap(s => s.raffles.filter(f => !f.winner).map(f => ({ s, f, ok: custFor(s, b).points >= f.minPoints })));
   const bdays = b.birth ? brands.filter(s => s.rules.puntosCumple) : [];
@@ -1703,14 +1720,16 @@ const acts = {
       <li><b>¿Olvidaste tu clave?</b> Clientes y empresas reciben un link de un solo uso que vence en 1 hora. La app no dice si el email está registrado. Acá el email se muestra en pantalla.</li>
       <li><b>Producto de regalo.</b> La tienda elige un producto de su catálogo y define cuántos puntos cuesta (sugerido: precio ÷ 100). Al canjear se crea un cupón de uso único por el precio del día, limitado a ese producto. Sin stock no se canjea. Acá el catálogo es inventado.</li>
       <li><b>Botón de arrepentimiento.</b> 10 días corridos desde el canje (Res. 424/2020). El pedido da un código ARR para seguimiento y lo revisa una persona: si el cupón no se usó, se anula y vuelven los puntos.</li>
+      <li><b>Borrar la cuenta.</b> El cliente la borra desde Cuenta con su clave, o desde la web con un link por email. Se borran sus datos y puntos; las ventas y los canjes de la tienda quedan sin nombre. Lo exigen App Store y Google Play.</li>
       <li><b>Entrar con mi Tienda Nube.</b> El comercio entra con su admin de Tienda Nube y llega al panel. Después crea su email y clave para entrar directo. Acá la pantalla de Tienda Nube es simulada.</li>
           </ol>
     <div class="row"><button class="btn danger" data-act="reset">Reiniciar demo</button><button class="btn pri" data-act="closeModal">Listo</button></div>`);
   },
   reset() { try { localStorage.removeItem(KEY) } catch (e) {} S = seed(); ui = { authTab: 'cliente', signup: null, err: '', seg: 'todos' }; closeModal(); render(); toast('Demo reiniciada') },
-  logout() { ui.pub = null; ui.admin = {}; S.session = null; S.brandId = null; ui.signup = null; ui.err = ''; save(); render() },
+  logout() { ui.pub = null; ui.borrar = false; ui.btab = null; ui.admin = {}; S.session = null; S.brandId = null; ui.signup = null; ui.err = ''; save(); render() },
   demoSwitch(v) {
     ui.pub = null; ui.admin = {};
+    if (v === 'buyer' && !S.buyers.some(b => b.dni === '30123456')) return toast('Borraste la cuenta de ejemplo. Tocá Supuestos y Reiniciar demo para recuperarla.');
     if (v === 'buyer') { S.session = { type: 'buyer', dni: '30123456' }; S.brandId = null }
     else { S.session = { type: 'seller', companyId: 'c1', storeId: S.session?.storeId && S.session.type === 'seller' ? S.session.storeId : 's1' }; S.view = 'resumen' }
     ui.signup = null; ui.btab = 'marcas'; save(); render(); toTop();
@@ -1800,7 +1819,9 @@ const acts = {
   addStore() { ui.signup = { kind: 'tienda', step: 1, platform: 'shopify', addMode: true }; render(); toTop() },
   nav(v) { S.view = v; save(); render(); toTop() },
   seg(v) { ui.seg = v; render() },
-  btab(v) { ui.btab = v; S.brandId = null; render(); toTop() },
+  borrar() { ui.borrar = true; ui.err = ''; render(); toTop() },
+  noBorrar() { ui.borrar = false; ui.err = ''; render(); toTop() },
+  btab(v) { ui.btab = v; ui.borrar = false; S.brandId = null; render(); toTop() },
   dcat(v) { ui.dcat = v; render() },
   creditBdays() {
     const st = curStore(); let n = 0;
@@ -1846,6 +1867,18 @@ const acts = {
 
 
 const forms = {
+  borrar(d) {
+    const b = buyer();
+    if (d.pass !== b.pass) return fail('La clave no es correcta.');
+    // Las ventas y los canjes de cada tienda quedan, sin el nombre ni el email.
+    for (const s of S.stores) {
+      const c = custFor(s, b);
+      for (const list of [s.activity, s.coupons]) for (const x of list) for (const k of Object.keys(x)) if ([b.name, c?.name].filter(Boolean).includes(x[k]) || (typeof x[k] === 'string' && norm(x[k]) === norm(b.email))) x[k] = 'Cuenta borrada';
+      s.customers = s.customers.filter(x => x !== c);
+    }
+    S.buyers = S.buyers.filter(x => x !== b);
+    acts.logout(); toast('Borramos tu cuenta y tus datos');
+  },
   loginSeller(d) {
     const co = S.companies.find(c => c.pass && norm(c.email) === norm(d.email) && c.pass === d.pass);
     if (!co) return fail('El email o la clave no coinciden.')
