@@ -4,7 +4,7 @@ Prototipo navegable de una app de fidelización para marcas que venden en Tienda
 Es un único `index.html` sin servidor ni dependencias: abrilo en el navegador. Se ve como app de celular (en la compu, dentro de un teléfono; en el celular, a pantalla completa). Estilo visual: "billetera soleada" (amarillo, azul marino y coral, tipografía Rubik). Los datos son simulados y se guardan en el navegador (localStorage). "Supuestos → Reiniciar demo" vuelve a los datos de ejemplo.
 
 ## Cuentas demo
-- Empresa: `admin@lupegroup.com.ar` / `demo1234` (administra TIFOX y Elite Sport)
+- Empresa: `admin@lupegroup.com.ar`, con el código que aparece en pantalla (administra TIFOX y Elite Sport)
 - Cliente: DNI `30123456` / `demo1234`
 - Administrador: `admin@zigeme.com.ar` / `zigeme-admin-26` (después pide el código que aparece en pantalla)
 - Para probar el registro con puntos pendientes: registrate con el email `mgomez@hotmail.com`.
@@ -13,7 +13,7 @@ Es un único `index.html` sin servidor ni dependencias: abrilo en el navegador. 
 TIFOX, Elite Sport, Morph, TiendaVGO, Bensimon y Playmobil aparecen solo como ejemplo (con la leyenda "Marcas de ejemplo"). No están adheridas a ZIGEME y los datos son inventados. Logos de TIFOX y Morph provistos por Ramiro; el resto usa la inicial.
 
 ## Qué incluye
-- **Cuenta de empresa** (email + clave) que administra varias tiendas. Alta de tienda con vinculación simulada (pantalla de autorización tipo OAuth).
+- **Cuenta de empresa** (entra con un código de un solo uso por email, o desde Tienda Nube) que administra varias tiendas. Alta de tienda con vinculación simulada (pantalla de autorización tipo OAuth).
 - **Panel por tienda**: resumen (incluye todas las tiendas de la empresa), reglas de puntos, catálogo de canjes (cupón, envío gratis, producto), niveles con multiplicador, sorteos con mínimo de puntos, clientes y estado de vinculación. Simulación de compras.
 - **Cuenta de persona**: DNI y fecha de nacimiento obligatorios (DNI de 7 u 8 números y único; mayores de 18), email, clave, consentimiento Ley 25.326 y verificación de email por código (simulado). Puntos por marca, canjes con código de cupón, sorteos, movimientos y la sección **Tiendas adheridas** (directorio de marcas con búsqueda y filtro por rubro).
 - **Próximo premio**: en la página de cada marca, en Tus marcas (inicio) y en la tarjeta, una barra muestra cuánto falta para el próximo canje ("Te faltan 250 pts para $ 10.000 off"). Si ya alcanza uno, aparece "¡Ya podés canjear!" con el botón.
@@ -25,8 +25,8 @@ TIFOX, Elite Sport, Morph, TiendaVGO, Bensimon y Playmobil aparecen solo como ej
 - **Cumpleaños y segmentación**: cada tienda configura puntos de regalo por cumpleaños; el panel muestra los cumpleaños del mes y segmenta clientes por edad.
 - **Tarjeta de sellos**: el comercio la activa en Puntos y elige compra mínima, cantidad de sellos (2 a 20), premio y vencimiento del cupón. Cada compra que supera el mínimo (sin contar el envío) da un sello, también las cargadas a mano. Con la tarjeta llena el cliente toca "Canjear tarjeta" y se crea un cupón de uso único. La tarjeta usa el color de la marca y cada sello lleva su logo (o su inicial si todavía no subió uno). Demo: la tarjeta de Morph de Sofía está completa y la de TIFOX está 5/6.
 - **Resumen del comercio**: "Tus clientes vuelven a comprar cada X" (promedio de días entre compras, en palabras), clientes más fieles y sellos entregados. En Clientes, columna "Compra" con la frecuencia de cada uno.
-- **¿Olvidaste tu clave?** para clientes y empresas: muestra el email con el link (simulado), y al elegir la clave nueva entra directo. No revela si el dato está registrado.
-- **Entrar con mi Tienda Nube** (comercio): pantalla de Tienda Nube simulada. Si la tienda ya tiene ZIGEME entra a su panel (probá `tifox.com.ar`); si no, la instala y después pide crear email y clave en Tu tienda.
+- **¿Olvidaste tu clave?** para clientes: muestra el email con el link (simulado), y al elegir la clave nueva entra directo. No revela si el dato está registrado.
+- **Entrar con mi Tienda Nube** (comercio): pantalla de Tienda Nube simulada. Si la tienda ya tiene ZIGEME entra a su panel (probá `tifox.com.ar`); si no, la instala.
 - **Email de verificación con la marca ZIGEME** (código en caja amarilla) y botón "Mandar otro código".
 - **Panel de administrador de ZIGEME** ("Ver como administrador" o "Soy administrador de ZIGEME", con clave + código por email): Tiendas (estado de pago, suspender y reactivar, entrar como la tienda en solo lectura), Socios (Corregir datos con motivo, Mandar link para cambiar la clave), Canjes (buscar y Anular devolviendo los puntos), Arrepentimientos (Aprobar o Rechazar) y Registro de todo lo que hace el administrador. Demo: `admin@zigeme.com.ar` / `zigeme-admin-26`.
 - **Producto de regalo**: en Canjes el comercio busca en su catálogo (simulado), elige un producto y define los puntos (sugerido: precio ÷ 100). El cliente lo ve con su valor; sin stock no se canjea.
