@@ -264,6 +264,27 @@ button.li { cursor: pointer } button.li:hover { background: var(--sunk) }
 .screen .auth-intro .logo { margin-bottom: 10px }
 .screen .home-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px }
 
+/* Notificaciones: preferencias del cliente y textos de la tienda */
+.sw { display: flex; align-items: center; gap: 12px; cursor: pointer; padding: 10px 0; border-bottom: 1px solid var(--line) }
+.sw:last-child { border-bottom: 0 }
+.sw > span:first-child { flex: 1; min-width: 0 } .sw b { display: block; font-weight: 500 } .sw .s { font-size: 0.82rem; color: var(--muted) }
+.sw input { appearance: none; -webkit-appearance: none; flex: 0 0 auto; width: 46px; height: 28px; padding: 0; margin: 0; border-radius: 99px; background: var(--line); border: 0; position: relative; cursor: pointer; transition: background .15s }
+.sw input::before { content: ""; position: absolute; left: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .3); transition: transform .15s }
+.sw input:checked { background: var(--ok) } .sw input:checked::before { transform: translateX(18px) }
+.sw input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.sws { display: grid }
+.aviso { display: grid; gap: 10px; padding: 14px 0; border-top: 1px solid var(--line) }
+.aviso .sw { padding: 0; border: 0 }
+.aviso.off .cfg { display: none }
+.aviso .cfg { display: grid; gap: 8px }
+.aviso textarea { font: inherit; color: inherit; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 12px; width: 100%; resize: vertical }
+.aviso .vars { display: flex; gap: 6px; flex-wrap: wrap; align-items: center }
+.aviso .vars button { border: 1px solid var(--line); background: var(--sunk); border-radius: 99px; padding: 5px 10px; font-size: 0.78rem; font-weight: 600 }
+.notif { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 10px; align-items: center; background: var(--sunk); border-radius: 18px; padding: 11px 13px }
+.notif .mono-av { width: 38px; height: 38px; border-radius: 10px; font-size: 1rem }
+.notif b { display: block; font-size: 0.86rem; line-height: 1.25 } .notif p { font-size: 0.86rem; line-height: 1.35; overflow-wrap: anywhere }
+.invita { display: grid; gap: 10px; background: var(--sun-soft); border-radius: 18px; padding: 14px 16px }
+
 /* Tarjetas para la wallet */
 .wcard { position: relative; border-radius: 20px; padding: 18px; display: grid; gap: 12px; min-height: 200px; overflow: hidden; box-shadow: 0 10px 24px rgb(21 23 46 / 0.18) }
 .wcard::after { content: ""; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; background: rgb(255 255 255 / 0.12) }
@@ -1077,7 +1098,7 @@ function viewSeller() {
   if (ui.signup?.addMode) return `${appbar('Agregar tienda', 'cancelSignup')}<main class="auth wrap"><p class="muted small">Cada tienda tiene su propio programa: reglas, canjes, niveles y sorteos.</p><section class="stack">${viewSellerSignup()}</section></main>`;
   const v = { resumen: sResumen, reglas: sReglas, canjes: sCanjes, niveles: sNiveles, sorteos: sSorteos, clientes: sClientes, tienda: sTienda }[S.view] || sResumen;
   const top = `<header class="appbar" style="flex-wrap:wrap">${zMark(30)}<select id="store-switch" data-change="switchStore" aria-label="Tienda" style="flex:1;font-weight:700">${co.storeIds.map(id => { const s = store(id); return `<option value="${id}" ${id === st.id ? 'selected' : ''}>${esc(s.name)} · ${PLAT[s.platform].name}${s.suspended ? ' (suspendida)' : ''}</option>` }).join('')}</select><button class="avatar" data-act="nav" data-v="tienda" aria-label="Tienda y vinculación" title="Marcas de ejemplo">${svg('store').replace('<svg', '<svg style="width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8"')}</button></header>`;
-  const body = S.view === 'reglas' || S.view === 'niveles' ? sReglas(st) + stampForm(st) + sWelcome(st) + sEmailCompra(st) + sNiveles(st) : v(st, co);
+  const body = S.view === 'reglas' || S.view === 'niveles' ? sReglas(st) + stampForm(st) + sAvisos(st) + sWelcome(st) + sEmailCompra(st) + sNiveles(st) : v(st, co);
   const aviso = (S.session.soporte ? `<div class="soporte-bar" role="status"><span><b>Modo soporte</b> · solo lectura</span><button class="btn" data-act="salirSoporte">Volver al administrador</button></div>` : '')
     + (st.suspended ? '<div class="suspendida" role="status"><b>Tu tienda está suspendida en ZIGEME.</b> Tus clientes no suman puntos ni la ven en la app. Comunicate con ZIGEME para reactivarla.</div>' : '');
   return `${aviso}${top}
@@ -1351,6 +1372,47 @@ function mailDemo(st, registrado) {
     proximo: w.filter(x => x.falta > 0).sort((a, b) => a.falta - b.falta)[0] || null,
     appLink: '#', bajaLink: '#' };
 }
+// Notificaciones al celular (simuladas). Mismos avisos y textos que la app real (src/core/avisos.js en zigeme-server).
+const AVISOS = [
+  ['puntos', 'Sumó puntos', 'Apenas entra la compra.', 'Sumaste {puntos} con tu compra. Ya tenés {saldo}.', ['puntos', 'saldo', 'tienda']],
+  ['premio', 'Ya puede canjear un premio', 'Cuando una compra le alcanza para un premio o completa la tarjeta de sellos.', '¡Ya podés canjear {premio}! Entrá a ZIGEME y pedí tu cupón.', ['premio', 'tienda']],
+  ['sello', 'Le falta 1 sello', 'Cuando está a una compra de completar la tarjeta.', 'Te falta 1 sello para {premio}.', ['premio', 'tienda']],
+  ['cupon', 'Su cupón está por vencer', 'Tres días antes, si todavía no lo usó.', 'Tu cupón de {premio} vence {vence}. ¡No te lo pierdas!', ['vence', 'premio', 'tienda']],
+  ['promo', 'Sumaste una promoción', 'A las 10 de la mañana, si cargaste un premio nuevo o activaste la tarjeta de sellos. Como mucho una por semana, solo a quienes aceptaron promociones.', 'Novedad para vos: {premio}. Miralo en ZIGEME.', ['premio', 'tienda']],
+];
+const AVISO_EJ = { puntos: '50 puntos', saldo: '320 puntos', premio: '10% de descuento', vence: 'en 3 días' };
+const VAR_LBL = { puntos: 'puntos que sumó', saldo: 'puntos que tiene', premio: 'premio', vence: 'cuándo vence', tienda: 'nombre de tu tienda' };
+const avisoTxt = (t, st, datos = AVISO_EJ) => esc(t.replace(/\{(\w+)\}/g, (m, v) => v === 'tienda' ? st.name : datos[v] ?? m));
+const avisoDe = (st, k) => ({ on: true, texto: AVISOS.find(a => a[0] === k)[3], ...(st.avisos || {})[k] });
+const swRow = (attrs, on, titulo, detalle) => `<label class="sw"><span><b>${titulo}</b>${detalle ? `<span class="s">${detalle}</span>` : ''}</span><input type="checkbox" role="switch" ${attrs} ${on ? 'checked' : ''}></label>`;
+const notifBox = (st, html, attr = '') => `<div class="notif">${av(st)}<div><b>${esc(st.name)}</b><p ${attr}>${html}</p></div></div>`;
+function sAvisos(st) {
+  return `<form class="card" data-form="avisos">
+    <h3>Notificaciones a tus clientes</h3>
+    <p class="small muted">Les llegan al celular con tu nombre a los clientes que las activaron en ZIGEME.</p>
+    <div>${AVISOS.map(([k, nombre, cuando, , vars]) => { const a = avisoDe(st, k); return `<div class="aviso ${a.on ? '' : 'off'}" data-aviso="${k}">
+      ${swRow(`data-change="avisoOn" name="on_${k}"`, a.on, nombre, cuando)}
+      <div class="cfg">${notifBox(st, avisoTxt(a.texto, st), 'data-ej')}
+        <textarea name="txt_${k}" rows="2" maxlength="120" aria-label="Texto: ${nombre}" data-input="aviso">${esc(a.texto)}</textarea>
+        <div class="vars"><span class="small muted">Agregar:</span>${vars.map(v => `<button type="button" data-act="avisoVar" data-v="${k}:${v}">${VAR_LBL[v]}</button>`).join('')}<button type="button" class="btn ghost" data-act="avisoReset" data-v="${k}">Volver al original</button></div>
+      </div></div>` }).join('')}</div>
+    <p class="small muted">Lo que está entre llaves, como {puntos}, se completa solo para cada cliente.</p>
+    <div class="row"><button class="btn pri">Guardar notificaciones</button></div>
+  </form>`;
+}
+const avisoPreview = t => { t.closest('.aviso').querySelector('[data-ej]').innerHTML = avisoTxt(t.value, curStore()) };
+const buyerAvisos = b => ({ on: false, puntos: true, premios: true, cupones: true, promos: false, mudas: [], ...b.avisos });
+function notifCard(b, brands) {
+  const a = buyerAvisos(b);
+  return `<div class="card"><div class="head"><h3>Notificaciones</h3>${a.on ? '<span class="chip ok">● Activas</span>' : ''}</div>
+    ${a.on ? `<p class="small muted">Este celular recibe los avisos.</p><div class="acts" style="justify-content:start"><button class="btn sm" data-act="avisoDemo">Ver un ejemplo</button><button class="btn sm" data-act="pushOff">Apagar en este celular</button></div>
+    <div class="sws"><div class="sec">Qué querés recibir</div>${[['puntos', 'Puntos', 'Cuando una compra te suma'], ['premios', 'Premios', 'Cuando ya podés canjear o te falta 1 sello'], ['cupones', 'Cupones por vencer', 'Tres días antes, si no lo usaste'], ['promos', 'Promociones', 'Cuando una de tus marcas suma un premio nuevo']].map(([k, t, d]) => swRow(`data-change="avisoPref" data-k="${k}"`, a[k], t, d)).join('')}</div>
+    ${brands.length ? `<div class="sws"><div class="sec">De qué marcas</div>${brands.map(s => swRow(`data-change="avisoMarca" data-k="${s.id}"`, !a.mudas.includes(s.id), esc(s.name))).join('')}</div>` : ''}`
+    : '<p class="small muted">Te avisamos en el celular cuando sumás puntos, cuando te alcanza para un premio y antes de que se venza un cupón.</p><div><button class="btn pri" data-act="pushOn">Activar notificaciones</button></div>'}</div>`;
+}
+const notifInvite = (b, brands) => buyerAvisos(b).on || b.avisosNo || !brands.length ? '' : `<section class="invita"><div><b>Enterate cuando sumás puntos</b><p class="small">Te avisamos en el celular cuando te alcanza para un premio y antes de que se venza un cupón.</p></div>
+    <div class="acts" style="justify-content:start"><button class="btn sm pri" data-act="pushOn">Activar avisos</button><button class="btn sm ghost" data-act="pushNo">Ahora no</button></div></section>`;
+function setAvisos(cambio) { const b = buyer(); b.avisos = { ...buyerAvisos(b), ...cambio }; save(); render() }
 function sEmailCompra(st) {
   const on = st.emailCompra !== false;
   return `<form class="card" data-form="emailCompra">
@@ -1616,6 +1678,7 @@ function viewBuyer() {
   if (ui.btab === 'cuenta') return `${appbar('Mi cuenta')}<main class="buyer wrap"><div class="card"><div class="tbl-wrap"><table><tbody>
       <tr><th>Nombre</th><td>${esc(b.name)}</td></tr><tr><th>DNI</th><td class="mono">${dni(b.dni)}</td></tr><tr><th>Email</th><td>${esc(b.email)}</td></tr><tr><th>Cumpleaños</th><td>${b.birth ? fbday(b.birth) : '–'}</td></tr><tr><th>Marcas donde sumás</th><td>${brands.length}</td></tr>
     </tbody></table></div></div>
+    ${notifCard(b, brands)}
     <div class="card"><h3>Emails</h3><label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" data-act="toggleResumen" ${b.sinResumen ? '' : 'checked'} style="width:auto">Resumen de puntos el día después de cada compra</label><p class="small muted">Te contamos cuántos puntos sumaste, cuántos tenés y qué podés canjear. Los emails de seguridad te llegan igual.</p></div>
     ${helpCard('cliente')}${themePicker()}${helpLinks()}</main>`;
   const total = brands.reduce((a, s) => a + custFor(s, b).points, 0);
@@ -1629,6 +1692,7 @@ function viewBuyer() {
       <p class="small" style="font-weight:500;margin-top:-6px">+ ${nf(genOf(b))} pts ZIGEME de compras online</p>
       <div class="quick"><button class="main" data-act="btab" data-v="tarjetas">Mis tarjetas</button><button data-act="btab" data-v="tiendas">Tiendas</button></div>
     </section>
+    ${notifInvite(b, brands)}
     <div class="home-cols">
       <section class="home">
         <div class="sec">Tus marcas <span class="ej">Marcas de ejemplo</span></div>
@@ -1689,6 +1753,25 @@ const NAMES = ['Lucía Fernández', 'Tomás Acosta', 'Valentina Sosa', 'Nicolás
 
 const acts = {
   previewMail(v) { const d = mailDemo(curStore(), v === '1'); modal(`<span class="eyebrow">Asunto</span><h3>${esc(MAIL.asuntoResumen(d))}</h3><iframe title="Ejemplo del email" sandbox srcdoc="${esc(MAIL.htmlResumen(d))}" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:12px;background:#f7f7fb"></iframe><div class="acts"><button class="btn pri" data-act="closeModal">Cerrar</button></div>`) },
+  pushOn() {
+    setAvisos({ on: true });
+    modal(`<h2>Notificaciones activadas</h2><p>¿Querés que también te avisemos cuando una de tus marcas suma una promoción?</p>
+      <p class="small muted">Como mucho una por semana de cada marca. Lo cambiás cuando quieras en Mi cuenta.</p>
+      <div class="row"><button class="btn ghost" data-act="closeModal">No, gracias</button><button class="btn pri" data-act="promosOn">Sí, avisame</button></div>`);
+  },
+  promosOn() { closeModal(); setAvisos({ promos: true }); toast('Listo, te avisamos de las promociones de tus marcas') },
+  pushOff() { setAvisos({ on: false }); toast('Este celular ya no recibe avisos') },
+  pushNo() { buyer().avisosNo = true; save(); render() },
+  avisoDemo() {
+    const s = buyerBrands(buyer())[0]; if (!s) return toast('Comprá en una tienda adherida para ver un ejemplo');
+    modal(`<span class="eyebrow">Así llega al celular (simulado)</span>${AVISOS.map(([k]) => avisoDe(s, k)).filter(a => a.on).map(a => notifBox(s, avisoTxt(a.texto, s))).join('')}<div class="acts"><button class="btn pri" data-act="closeModal">Cerrar</button></div>`);
+  },
+  avisoVar(v) {
+    const [k, dato] = v.split(':'), t = document.querySelector(`[data-aviso="${k}"] textarea`), x = `{${dato}}`;
+    if (t.value.length + x.length > t.maxLength) return toast(`El texto puede tener hasta ${t.maxLength} letras`);
+    t.setRangeText(x, t.selectionStart, t.selectionEnd, 'end'); t.focus(); avisoPreview(t);
+  },
+  avisoReset(k) { const t = document.querySelector(`[data-aviso="${k}"] textarea`); t.value = AVISOS.find(a => a[0] === k)[3]; avisoPreview(t) },
   toggleResumen() { const b = buyer(); b.sinResumen = !b.sinResumen; save(); render(); toast(b.sinResumen ? 'Listo, no te mandamos más resúmenes' : 'Vas a recibir el resumen después de cada compra') },
   closeModal() { closeModal() },
   assumptions() {
@@ -1993,6 +2076,15 @@ const forms = {
     ui.err = ''; ui.signup = null; S.session = { type: 'buyer', dni: n }; S.brandId = null; save(); render();
     toast(found.length ? `Email verificado. Se acreditaron tus puntos pendientes en ${found.length} tienda${found.length > 1 ? 's' : ''}` : 'Cuenta creada. Comprá en una tienda adherida para empezar a sumar.');
   },
+  avisos(d) {
+    const nuevos = {};
+    for (const [k, nombre, , original, vars] of AVISOS) {
+      const texto = (d['txt_' + k] || '').replace(/\s+/g, ' ').trim() || original;
+      if (!texto.includes(`{${vars[0]}}`)) return toast(`"${nombre}": el texto tiene que incluir {${vars[0]}}`);
+      nuevos[k] = { on: !!d['on_' + k], texto };
+    }
+    curStore().avisos = nuevos; save(); render(); toast('Notificaciones guardadas');
+  },
   emailCompra(d) { curStore().emailCompra = !!d.active; save(); render(); toast(d.active ? 'Email después de cada compra activo' : 'Email después de cada compra apagado') },
   welcome(d) { curStore().welcome = { active: !!d.active, pct: Math.max(1, Math.min(90, +d.pct || 10)), code: (d.code || '').trim().toUpperCase().replace(/\s+/g, '') }; save(); render(); toast(d.active ? 'Cupón de bienvenida guardado' : 'Cupón de bienvenida desactivado') },
   rules(d) { const st = curStore(); st.rules = { pesosPorPunto: PESOS_POR_PUNTO, bonoBienvenida: +d.bonoBienvenida, vencimientoMeses: +d.vencimientoMeses, puntosCumple: +d.puntosCumple }; save(); render(); toast('Reglas guardadas') },
@@ -2042,6 +2134,10 @@ document.addEventListener('submit', e => {
   forms[f.dataset.form]?.(Object.fromEntries(new FormData(f)));
 });
 document.addEventListener('change', e => {
+  const ck = e.target.dataset.change, dk = e.target.dataset.k;
+  if (ck === 'avisoOn') e.target.closest('.aviso').classList.toggle('off', !e.target.checked);
+  if (ck === 'avisoPref') setAvisos({ [dk]: e.target.checked });
+  if (ck === 'avisoMarca') { const m = buyerAvisos(buyer()).mudas.filter(x => x !== dk); setAvisos({ mudas: e.target.checked ? m : [...m, dk] }) }
   if (e.target.dataset.change === 'switchStore') { S.session.storeId = e.target.value; save(); render() }
   if (e.target.dataset.change === 'aFiltro') { ui.admin.filtro = e.target.value; render() }
   if (S.session?.soporte && ['brandColor', 'logo'].includes(e.target.dataset.change)) { render(); return toast('Modo soporte: solo lectura. No se pueden hacer cambios.') }
@@ -2065,6 +2161,7 @@ document.addEventListener('change', e => {
   }
 });
 document.addEventListener('input', e => {
+  if (e.target.dataset.input === 'aviso') avisoPreview(e.target);
   if (e.target.dataset.input === 'dq') { ui.dq = e.target.value; render(); const i = document.getElementById('dir-q'); i.focus(); i.setSelectionRange(i.value.length, i.value.length) }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal() });
