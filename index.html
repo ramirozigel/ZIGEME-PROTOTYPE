@@ -397,11 +397,11 @@ function seed() {
       { date: '2026-11-29 10:05', admin: 'admin@zigeme.com.ar', action: 'Entró como la tienda', target: 'TIFOX', detail: 'Solo lectura, 1 hora' },
     ],
     companies: [
-      { id: 'c1', name: 'Empresa Demo SRL', email: 'admin@lupegroup.com.ar', pass: 'demo1234', storeIds: ['s1', 's4'] },
-      { id: 'c2', name: 'Morph (empresa de ejemplo)', email: 'morph@ejemplo.com', pass: 'demo1234', storeIds: ['s2'] },
-      { id: 'c3', name: 'TiendaVGO (empresa de ejemplo)', email: 'vgo@ejemplo.com', pass: 'demo1234', storeIds: ['s3'] },
-      { id: 'c4', name: 'Bensimon (empresa de ejemplo)', email: 'bensimon@ejemplo.com', pass: 'demo1234', storeIds: ['s5'] },
-      { id: 'c5', name: 'Playmobil (empresa de ejemplo)', email: 'playmobil@ejemplo.com', pass: 'demo1234', storeIds: ['s6'] },
+      { id: 'c1', name: 'Empresa Demo SRL', email: 'admin@lupegroup.com.ar', storeIds: ['s1', 's4'] },
+      { id: 'c2', name: 'Morph (empresa de ejemplo)', email: 'morph@ejemplo.com', storeIds: ['s2'] },
+      { id: 'c3', name: 'TiendaVGO (empresa de ejemplo)', email: 'vgo@ejemplo.com', storeIds: ['s3'] },
+      { id: 'c4', name: 'Bensimon (empresa de ejemplo)', email: 'bensimon@ejemplo.com', storeIds: ['s5'] },
+      { id: 'c5', name: 'Playmobil (empresa de ejemplo)', email: 'playmobil@ejemplo.com', storeIds: ['s6'] },
     ],
     buyers: [
       { dni: '30123456', name: 'Sofía Martínez', email: 'sofi.martinez@gmail.com', pass: 'demo1234', birth: '1983-12-09' },
@@ -715,10 +715,10 @@ function render() {
         <p class="muted">Navegá la app como en un teléfono. Podés pasar de la vista del cliente a la del comercio con un toque.</p>
         <ul>
           <li>Cliente demo: DNI 30123456, clave demo1234.</li>
-          <li>Empresa demo: admin@lupegroup.com.ar, clave demo1234.</li>
+          <li>Empresa demo: admin@lupegroup.com.ar, con un código que aparece en pantalla.</li>
           <li>Probá la pestaña Tarjetas y agregá una a la wallet.</li>
           <li>Nuevo: niveles Bronce, Gold, Platinum y Zafiro por tienda (en el comercio, Reglas de puntos → Niveles de clientes).</li>
-          <li>La tarjeta de sellos de Morph ya está completa para canjear. En el comercio, probá “Entrar con mi Tienda Nube” y “¿Olvidaste tu clave?”.</li>
+          <li>La tarjeta de sellos de Morph ya está completa para canjear. En el comercio, probá “Entrar con mi Tienda Nube”.</li>
         </ul>
       </div>
       <div class="acts">
@@ -845,6 +845,7 @@ function viewAuth() {
   else if (su?.kind === 'cliente') box = viewBuyerSignup();
   else if (su?.kind === 'verify') box = viewVerify();
   else if (su?.kind === 'forgot' || su?.kind === 'forgotSent' || su?.kind === 'reset') box = viewForgot();
+  else if (su?.kind === 'codigo') box = viewCodigo();
   else if (su?.kind === 'tn') box = viewTnLogin();
   else box = `
     <div class="tabs" role="tablist">
@@ -853,14 +854,12 @@ function viewAuth() {
     </div>
     ${ui.authTab === 'tienda' ? `
       <form class="stack" data-form="loginSeller">
-        <label class="f">Email de la empresa<input id="ls-email" name="email" type="email" required value="admin@lupegroup.com.ar"></label>
-        <label class="f">Clave<input id="ls-pass" name="pass" type="password" required value="demo1234"></label>
+        <label class="f">Email de tu tienda <span class="h">El que tenés en Tienda Nube, salvo que lo hayas cambiado</span><input id="ls-email" name="email" type="email" required value="admin@lupegroup.com.ar"></label>
         ${ui.err ? `<p class="err">${esc(ui.err)}</p>` : ''}
-        <button class="btn pri">Entrar al panel</button>
-        <button type="button" class="linkbtn" data-act="forgot" data-v="tienda">¿Olvidaste tu clave?</button>
+        <button class="btn pri">Mandarme un código</button>
       </form>
       <button class="btn" data-act="tnLogin">Entrar con mi Tienda Nube</button>
-      <p class="small muted">¿Todavía no tenés email y clave? Tocá <b>Entrar con mi Tienda Nube</b>: entrás con tu admin de Tienda Nube y llegás al panel. Después, en <b>Tu tienda</b>, creás tu email y clave para entrar directo.</p>
+      <p class="small muted">No necesitás clave: te mandamos un código de un solo uso. Si no te llega, tocá <b>Entrar con mi Tienda Nube</b>.</p>
       <p class="small muted">¿Tu marca todavía no usa ZIGEME? <button class="btn sm" data-act="startSignup" data-v="tienda">Crear cuenta de empresa</button></p>
     ` : `
       <form class="stack" data-form="loginBuyer">
@@ -872,11 +871,11 @@ function viewAuth() {
       </form>
       <p class="small muted">¿Primera vez? <button class="btn sm" data-act="startSignup" data-v="cliente">Crear cuenta con DNI</button></p>
     `}
-    <p class="small muted">Los datos de ejemplo ya están cargados. La clave de las cuentas demo es <span class="code">demo1234</span>.</p>
+    <p class="small muted">Los datos de ejemplo ya están cargados. La clave de los clientes demo es <span class="code">demo1234</span>.</p>
     ${helpLinks()}`;
   return `
   <main class="auth wrap">
-    ${su ? appbar({ tienda: 'Alta de comercio', verify: 'Verificar email', forgot: 'Recuperar clave', forgotSent: 'Recuperar clave', reset: 'Clave nueva', tn: 'Entrar con Tienda Nube', admin: 'Administrador' }[su.kind] || 'Crear cuenta', 'cancelSignup') : `<section class="auth-intro">
+    ${su ? appbar({ tienda: 'Alta de comercio', verify: 'Verificar email', codigo: 'Entrar al panel', forgot: 'Recuperar clave', forgotSent: 'Recuperar clave', reset: 'Clave nueva', tn: 'Entrar con Tienda Nube', admin: 'Administrador' }[su.kind] || 'Crear cuenta', 'cancelSignup') : `<section class="auth-intro">
       ${logoFull(44, 'color:#22264b')}
       <h1>Una tarjeta, todas tus marcas.</h1>
       <p class="muted" style="font-size:1.05rem">Sumá puntos en cada marca adherida y canjealos por descuentos y sorteos.</p>
@@ -895,7 +894,6 @@ function viewSellerSignup() {
     <form class="stack" data-form="sellerStep0">
       <label class="f">Nombre de la empresa<input id="ss-co" name="company" required placeholder="Ej: Mi Empresa SRL" value="${esc(su.company || '')}"></label>
       <label class="f">Email<input id="ss-email" name="email" type="email" required placeholder="admin@tuempresa.com.ar" value="${esc(su.email || '')}"></label>
-      <label class="f">Clave <span class="h">Mínimo 8 caracteres</span><input id="ss-pass" name="pass" type="password" minlength="8" required></label>
       ${ui.err ? `<p class="err">${esc(ui.err)}</p>` : ''}
       <div class="row"><button type="button" class="btn ghost" data-act="cancelSignup">Volver</button><button class="btn pri">Siguiente</button></div>
     </form>`;
@@ -1028,16 +1026,32 @@ function viewForgot() {
       ${err}
       <button class="btn pri">Guardar y entrar</button>
     </form>`;
-  const tienda = su.role === 'tienda';
   return `<h2>¿Olvidaste tu clave?</h2>
-    <p class="muted small">${tienda ? 'Poné el email con el que entrás al panel' : 'Poné tu DNI o tu email'} y te mandamos un link para elegir una clave nueva.</p>
+    <p class="muted small">Poné tu DNI o tu email y te mandamos un link para elegir una clave nueva.</p>
     <form class="stack" data-form="forgot">
-      <label class="f">${tienda ? 'Email de la empresa' : 'DNI o email'}<input id="fg-id" name="id" ${tienda ? 'type="email"' : ''} required autocomplete="username" value="${tienda ? 'admin@lupegroup.com.ar' : '30123456'}"></label>
+      <label class="f">DNI o email<input id="fg-id" name="id" required autocomplete="username" value="30123456"></label>
       ${err}
       <button class="btn pri">Mandarme el link</button>
     </form>`;
 }
 
+
+function mailCodigo(to, code) {
+  return `<div class="mail"><div class="mhead"><b>Tu código para entrar a ZIGEME: ${code}</b><span>Para: ${esc(to)}</span></div>
+    <div class="mbody"><span class="mlogo">ZIGEME</span><span>Tu código para entrar al panel de tu tienda es:</span><span class="code" style="font-size:1.4rem;justify-self:start">${code}</span><span class="mfoot">Vence en 10 minutos y sirve una sola vez. No se lo pases a nadie. Si no lo pediste, ignorá este mensaje.</span></div></div>`;
+}
+function viewCodigo() {
+  const su = ui.signup;
+  return `<h2>Poné el código</h2>
+    <p class="muted small">Si <b>${esc(su.email)}</b> es el email de una tienda con ZIGEME, te llega un código de 6 números. Vence en 10 minutos. Si no lo ves, buscalo en spam.</p>
+    <form class="stack" data-form="codigoSeller">
+      <label class="f">Código<input id="cs-code" name="code" inputmode="numeric" maxlength="6" required autocomplete="one-time-code"></label>
+      <label class="small" style="display:flex;gap:8px;align-items:center"><input type="checkbox" name="remember" style="width:20px;height:20px;flex:0 0 auto"> Mantenerme conectado por 30 días en este dispositivo</label>
+      ${ui.err ? `<p class="err">${esc(ui.err)}</p>` : ''}
+      <button class="btn pri">Entrar al panel</button>
+    </form>
+    ${su.companyId ? `<span class="eyebrow">Así llega el email (simulado)</span>${mailCodigo(su.email, su.code)}` : '<p class="note small"><b>Simulado:</b> no hay ninguna tienda con ese email, así que no se manda nada. La app muestra el mismo mensaje para no revelar quién está registrado.</p>'}`;
+}
 
 function viewTnLogin() {
   const su = ui.signup;
@@ -1502,13 +1516,10 @@ function sTienda(st, co) {
   return `${sHead('Tu tienda', 'Cómo está conectada esta tienda con ZIGEME.', st)}
   <div class="card"><h3>${esc(co.name)}</h3><p class="small muted">Tu cuenta de empresa administra ${co.storeIds.length} tienda${co.storeIds.length > 1 ? 's' : ''}.</p><button class="btn sm pri" style="justify-self:start" data-act="addStore">+ Agregar tienda</button></div>
   <form class="card" data-form="credentials">
-    <h3>Tu acceso con email y clave</h3>
-    <p class="small muted">${co.pass ? 'Con este email y clave entrás directo al panel, sin pasar por Tienda Nube.' : 'Entraste con Tienda Nube. Creá un email y una clave para entrar directo la próxima vez.'}</p>
-    <div class="row">
-      <label class="f">Email<input id="cr-email" name="email" type="email" required value="${esc(co.email || '')}"></label>
-      <label class="f">${co.pass ? 'Clave nueva' : 'Clave'} <span class="h">Mínimo 8 caracteres</span><input id="cr-pass" name="pass" type="password" minlength="8" required autocomplete="new-password"></label>
-    </div>
-    <div class="row"><button class="btn pri">${co.pass ? 'Cambiar acceso' : 'Crear acceso'}</button></div>
+    <h3>Tu acceso</h3>
+    <p class="small muted">${co.email ? `Entrás con <b>${esc(co.email)}</b>: te mandamos un código de un solo uso, sin clave.` : 'Cargá un email para entrar con un código, sin pasar por Tienda Nube.'}</p>
+    <label class="f">Email para entrar<input id="cr-email" name="email" type="email" required value="${esc(co.email || '')}"></label>
+    <div class="row"><button class="btn pri">Guardar</button></div>
   </form>
   <div class="card">
     <h3>Logo y color de tu marca</h3>
@@ -1685,7 +1696,7 @@ const acts = {
     <ol class="small">
       <li><b>Todo es simulado.</b> No hay servidor: los datos viven en tu navegador. “Reiniciar demo” vuelve a los datos de ejemplo.</li>
       <li><b>Vinculación de tienda.</b> Se simula la instalación por OAuth de Tienda Nube y Shopify. La real necesita registrar la app en cada plataforma.</li>
-      <li><b>Cuenta de empresa con varias tiendas.</b> Una empresa (email + clave) administra N tiendas, cada una con su programa propio.</li>
+      <li><b>Cuenta de empresa con varias tiendas.</b> Una empresa (entra con un código de un solo uso que le llega por email, o desde Tienda Nube) administra N tiendas, cada una con su programa propio.</li>
       <li><b>Cuenta de cliente.</b> DNI (obligatorio, 7 u 8 números, único), email y clave, con consentimiento según la Ley 25.326. El email se verifica con un código (simulado).</li>
       <li><b>Fecha de nacimiento.</b> Obligatoria al registrarse; solo mayores de 18 (por los sorteos). Sirve para segmentar por edad y para el regalo de cumpleaños, que cada marca configura y se acredita una vez por año el día del cumple.</li>
       <li><b>Puntos pendientes.</b> Las compras se asocian a la persona por email o DNI. Si todavía no tiene cuenta, los puntos quedan pendientes y se acreditan cuando se registra y verifica el email.</li>
@@ -1700,10 +1711,10 @@ const acts = {
       <li><b>Canje de puntos ZIGEME.</b> Se acumulan y se ven en la tarjeta de socio; el catálogo de canjes generales queda para la segunda etapa.</li>
       <li><b>Tarjeta de sellos.</b> Cada tienda la activa si quiere: elige la compra mínima, cuántos sellos y el premio. Cada compra pagada que supere el mínimo (sin contar el envío) da un sello, también las cargadas a mano. Con la tarjeta llena, el cliente toca “Canjear tarjeta” y se crea un cupón de uso único en la tienda.</li>
       <li><b>Recompra.</b> “Tus clientes vuelven a comprar cada X” es el promedio de días entre una compra y la siguiente del mismo cliente, dicho en palabras.</li>
-      <li><b>¿Olvidaste tu clave?</b> Clientes y empresas reciben un link de un solo uso que vence en 1 hora. La app no dice si el email está registrado. Acá el email se muestra en pantalla.</li>
+      <li><b>¿Olvidaste tu clave?</b> Los clientes reciben un link de un solo uso que vence en 1 hora. La app no dice si el email está registrado. Acá el email se muestra en pantalla.</li>
       <li><b>Producto de regalo.</b> La tienda elige un producto de su catálogo y define cuántos puntos cuesta (sugerido: precio ÷ 100). Al canjear se crea un cupón de uso único por el precio del día, limitado a ese producto. Sin stock no se canjea. Acá el catálogo es inventado.</li>
       <li><b>Botón de arrepentimiento.</b> 10 días corridos desde el canje (Res. 424/2020). El pedido da un código ARR para seguimiento y lo revisa una persona: si el cupón no se usó, se anula y vuelven los puntos.</li>
-      <li><b>Entrar con mi Tienda Nube.</b> El comercio entra con su admin de Tienda Nube y llega al panel. Después crea su email y clave para entrar directo. Acá la pantalla de Tienda Nube es simulada.</li>
+      <li><b>Entrar con mi Tienda Nube.</b> El comercio entra con su admin de Tienda Nube y llega al panel. También puede entrar con un código que le llega por email. Acá la pantalla de Tienda Nube es simulada.</li>
           </ol>
     <div class="row"><button class="btn danger" data-act="reset">Reiniciar demo</button><button class="btn pri" data-act="closeModal">Listo</button></div>`);
   },
@@ -1792,7 +1803,7 @@ const acts = {
     const id = 's' + uid();
     S.stores.push(mkStore(id, su.name, su.platform, su.domain, ['#b4532a', '#6d5bd0', '#2f7d4a', '#1f4e8c', '#a3367a'][S.stores.length % 5], TODAY, { category: su.category || 'Otros' }));
     if (su.addMode) { company().storeIds.push(id); S.session.storeId = id }
-    else { const co = { id: 'c' + uid(), name: su.company, email: norm(su.email || ''), pass: su.pass || null, storeIds: [id] }; S.companies.push(co); S.session = { type: 'seller', companyId: co.id, storeId: id } }
+    else { const co = { id: 'c' + uid(), name: su.company, email: norm(su.email || ''), storeIds: [id] }; S.companies.push(co); S.session = { type: 'seller', companyId: co.id, storeId: id } }
     if (su.viaTn) S.view = 'tienda';
     if (!su.viaTn) S.view = 'resumen'; ui.signup = null; save(); render();
     toast(`${esc(su.name)} quedó conectada con ${PLAT[su.platform].name}`);
@@ -1847,9 +1858,13 @@ const acts = {
 
 const forms = {
   loginSeller(d) {
-    const co = S.companies.find(c => c.pass && norm(c.email) === norm(d.email) && c.pass === d.pass);
-    if (!co) return fail('El email o la clave no coinciden.')
-    ui.err = ''; S.session = { type: 'seller', companyId: co.id, storeId: co.storeIds[0] }; S.view = 'resumen'; save(); render();
+    const email = norm(d.email), co = S.companies.find(c => c.email && norm(c.email) === email);
+    ui.err = ''; ui.signup = { kind: 'codigo', email, companyId: co?.id || null, code: String(Math.floor(100000 + Math.random() * 900000)) }; render(); toTop();
+  },
+  codigoSeller(d) {
+    const su = ui.signup, co = S.companies.find(c => c.id === su.companyId);
+    if (!co || d.code.trim() !== su.code) return fail('Código incorrecto.');
+    ui.err = ''; ui.signup = null; S.session = { type: 'seller', companyId: co.id, storeId: co.storeIds[0] }; S.view = 'resumen'; save(); render(); toTop();
   },
   arrepentimiento(d) {
     const v = { name: d.name.trim(), email: norm(d.email), dni: d.dni.replace(/\D/g, ''), coupon: d.coupon.trim().toUpperCase(), store: d.store.trim(), detail: d.detail.trim() };
@@ -1908,16 +1923,14 @@ const forms = {
   forgot(d) {
     const id = d.id.replace(/\./g, '').trim(), role = ui.signup.role;
     let to = null, target = null;
-    if (role === 'tienda') { const co = S.companies.find(c => norm(c.email) === norm(id)); if (co) { to = co.email; target = { type: 'seller', id: co.id } } }
-    else { const b = S.buyers.find(b => b.dni === id || norm(b.email) === norm(id)); if (b) { to = b.email; target = { type: 'buyer', id: b.dni } } }
+    const b = S.buyers.find(b => b.dni === id || norm(b.email) === norm(id)); if (b) { to = b.email; target = { type: 'buyer', id: b.dni } }
     ui.err = ''; ui.signup = { kind: 'forgotSent', role, to, target }; render(); toTop();
   },
   resetPass(d) {
     if (d.password.length < 8) return fail('La clave tiene que tener al menos 8 caracteres.');
     if (d.password !== d.password2) return fail('Las dos claves no coinciden.');
     const t = ui.signup.target; ui.err = ''; ui.signup = null;
-    if (t.type === 'seller') { const co = S.companies.find(c => c.id === t.id); co.pass = d.password; S.session = { type: 'seller', companyId: co.id, storeId: co.storeIds[0] }; S.view = 'resumen' }
-    else { S.buyers.find(b => b.dni === t.id).pass = d.password; S.session = { type: 'buyer', dni: t.id }; S.brandId = null }
+    S.buyers.find(b => b.dni === t.id).pass = d.password; S.session = { type: 'buyer', dni: t.id }; S.brandId = null;
     save(); render(); toTop(); toast('Listo, tu clave nueva quedó guardada');
   },
   tnLogin(d) {
@@ -1926,13 +1939,12 @@ const forms = {
     const co = st && S.companies.find(c => c.storeIds.includes(st.id));
     if (co) { ui.err = ''; ui.signup = null; S.session = { type: 'seller', companyId: co.id, storeId: st.id }; S.view = 'resumen'; save(); render(); toTop(); return toast(`Entraste con Tienda Nube a ${esc(st.name)}`) }
     const name = dom.split('.')[0].replace(/^./, x => x.toUpperCase());
-    ui.err = ''; ui.signup = { kind: 'tienda', step: 2, platform: 'tiendanube', domain: dom, name, company: name, email: '', pass: null, viaTn: true }; render(); toTop();
+    ui.err = ''; ui.signup = { kind: 'tienda', step: 2, platform: 'tiendanube', domain: dom, name, company: name, email: `hola@${dom}`, viaTn: true }; render(); toTop();
   },
   credentials(d) {
     const co = company();
     if (S.companies.some(c => c !== co && norm(c.email) === norm(d.email))) return fail('Ese email ya está en uso por otra empresa.');
-    if (d.pass.length < 8) return fail('La clave tiene que tener al menos 8 caracteres.');
-    const first = !co.pass; co.email = norm(d.email); co.pass = d.pass; save(); render(); toast(first ? 'Listo, ya podés entrar con tu email y clave' : 'Acceso actualizado');
+    co.email = norm(d.email); save(); render(); toast('Guardado. En la app real se confirma con un código que llega al email nuevo');
   },
   stamps(d) {
     const st = curStore(), min = +d.min || 0, n = +d.needed, v = +d.value, dias = +d.validDays || 30;
@@ -1954,7 +1966,7 @@ const forms = {
   },
   sellerStep0(d) {
     if (S.companies.some(c => norm(c.email) === norm(d.email))) return fail('Ya existe una cuenta con ese email.')
-    ui.err = ''; Object.assign(ui.signup, { company: d.company, email: d.email, pass: d.pass, step: 1 }); render();
+    ui.err = ''; Object.assign(ui.signup, { company: d.company, email: d.email, step: 1 }); render();
   },
   sellerStep1(d) {
     let dom = d.domain.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
