@@ -20,19 +20,20 @@
   --f-mono: "Rubik", system-ui, sans-serif;
   --f-code: "JetBrains Mono", ui-monospace, Menlo, monospace;
   --r: 18px; --frame: #15172e;
+  --cta-ya: #4a5bc4; --cta-desp: #e0553a; --cta-sin: #d5d7e2;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #12142b; --surface: #1b1e3d; --sunk: #161936; --ink: #f4f3ee; --muted: #a3a6c4; --line: #2b2f55;
   --sun: #ffcf3f; --sun-soft: #2f2c3a; --sun-ink: #22264b;
   --accent: #ffcf3f; --accent-ink: #22264b; --accent-soft: #2f2f50;
   --pop: #ff8a6b; --pop-soft: #3a2236; --pop-ink: #ffb4a0;
-  --ok: #5fd08f; --warn: #f2b056; --bad: #ff7a7a; --frame: #34396a; color-scheme: dark } }
+  --ok: #5fd08f; --warn: #f2b056; --bad: #ff7a7a; --frame: #34396a; --cta-ya: #7f8ff0; --cta-desp: #e0664a; --cta-sin: #4a4f7c; color-scheme: dark } }
 :root[data-theme="dark"] {
   --bg: #12142b; --surface: #1b1e3d; --sunk: #161936; --ink: #f4f3ee; --muted: #a3a6c4; --line: #2b2f55;
   --sun: #ffcf3f; --sun-soft: #2f2c3a; --sun-ink: #22264b;
   --accent: #ffcf3f; --accent-ink: #22264b; --accent-soft: #2f2f50;
   --pop: #ff8a6b; --pop-soft: #3a2236; --pop-ink: #ffb4a0;
-  --ok: #5fd08f; --warn: #f2b056; --bad: #ff7a7a; --frame: #34396a; color-scheme: dark }
+  --ok: #5fd08f; --warn: #f2b056; --bad: #ff7a7a; --frame: #34396a; --cta-ya: #7f8ff0; --cta-desp: #e0664a; --cta-sin: #4a4f7c; color-scheme: dark }
 
 * { box-sizing: border-box }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15px; line-height: 1.5 }
@@ -168,6 +169,11 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; font-fam
 .auth-intro h1 { font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 800 }
 .auth-intro .eyebrow, .auth-intro p.muted, .auth-intro ul { color: rgb(34 38 75 / 0.75) }
 .auth-intro ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; color: var(--muted) }
+/* Compras de clientes con cuenta: barra partida en tres */
+.cta-n { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1 }
+.cta-bar { display: flex; gap: 2px; height: 14px; border-radius: 4px; overflow: hidden } .cta-bar i { min-width: 3px; flex-basis: 0 }
+.cta-ley { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 0.88rem } .cta-ley li { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: center } .cta-ley i { width: 10px; height: 10px; border-radius: 3px }
+.cta-ya { background: var(--cta-ya) } .cta-desp { background: var(--cta-desp) } .cta-sin { background: var(--cta-sin) }
 .tabs { display: flex; gap: 4px; background: var(--sunk); border-radius: 99px; padding: 4px }
 .tabs button { flex: 1; border: 0; background: transparent; padding: 9px; border-radius: 99px; font-weight: 500; color: var(--muted) }
 .tabs button.on { background: var(--accent); color: var(--accent-ink); font-weight: 700 }
@@ -396,15 +402,15 @@ const ICONO_URI = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5
 
 /* ================= Datos simulados ================= */
 const TODAY = '2026-12-02';
-const KEY = 'zigeme-ejemplos-v6';
+const KEY = 'zigeme-ejemplos-v7';
 const GEN_RATE = 1000; // puntos ZIGEME: 1 cada $ 1.000 en compras online
 
 function seed() {
   const lupeCustomers = [
-    { dni: '30123456', name: 'Sofía Martínez', email: 'sofi.martinez@gmail.com', points: 2340, lifetime: 3140, orders: 7, spent: 286000, first: '2026-04-12', last: '2026-11-29', stamps: 5 },
+    { dni: '30123456', name: 'Sofía Martínez', email: 'sofi.martinez@gmail.com', points: 2340, lifetime: 3140, orders: 7, spent: 286000, first: '2026-04-12', last: '2026-11-29', stamps: 5, antes: 2 },
     { dni: null, name: 'Martín Gómez', email: 'mgomez@hotmail.com', points: 410, lifetime: 410, orders: 2, spent: 39000, first: '2026-09-20', last: '2026-11-22', stamps: 0 },
-    { dni: '28999111', name: 'Carla Ruiz', email: 'carlaruiz@gmail.com', points: 5620, lifetime: 7020, orders: 15, spent: 590000, first: '2026-01-05', last: '2026-11-30', stamps: 3 },
-    { dni: '40111222', name: 'Julieta Paz', email: 'julipaz@yahoo.com.ar', points: 980, lifetime: 1580, orders: 4, spent: 121000, first: '2026-05-10', last: '2026-11-12', stamps: 1 },
+    { dni: '28999111', name: 'Carla Ruiz', email: 'carlaruiz@gmail.com', points: 5620, lifetime: 7020, orders: 15, spent: 590000, first: '2026-01-05', last: '2026-12-02', stamps: 3 },
+    { dni: '40111222', name: 'Julieta Paz', email: 'julipaz@yahoo.com.ar', points: 980, lifetime: 1580, orders: 4, spent: 121000, first: '2026-05-10', last: '2026-12-01', stamps: 1, antes: 4 },
     { dni: null, name: 'Diego Ferreyra', email: 'dferreyra@gmail.com', points: 260, lifetime: 260, orders: 1, spent: 6000, first: '2026-12-01', last: '2026-12-01', stamps: 0 },
   ];
   return {
@@ -445,6 +451,8 @@ function seed() {
             entries: [{ email: 'carlaruiz@gmail.com', name: 'Carla Ruiz', n: 3 }, { email: 'julipaz@yahoo.com.ar', name: 'Julieta Paz', n: 1 }], winner: null },
         ],
         activity: [
+          { t: 'compra', email: 'carlaruiz@gmail.com', name: 'Carla Ruiz', pts: 280, detail: 'Orden #1045 · $ 28.000', gen: 28, date: '2026-12-02' },
+          { t: 'compra', email: 'julipaz@yahoo.com.ar', name: 'Julieta Paz', pts: 310, detail: 'Orden #1044 · $ 31.000', gen: 31, pre: true, date: '2026-12-01' },
           { t: 'compra', email: 'dferreyra@gmail.com', name: 'Diego Ferreyra', pts: 260, detail: 'Orden #1043 · $ 6.000 + bienvenida', date: '2026-12-01' },
           { t: 'canje', email: 'carlaruiz@gmail.com', name: 'Carla Ruiz', pts: -500, detail: 'Envío gratis', date: '2026-11-30' },
           { t: 'compra', email: 'carlaruiz@gmail.com', name: 'Carla Ruiz', pts: 630, detail: 'Orden #1041 · $ 42.000', date: '2026-11-30' },
@@ -1109,6 +1117,34 @@ function viewSeller() {
 
 function sHead(title, sub, st) { return `<div class="head"><div class="stack" style="gap:4px"><h1>${title}</h1><span class="ej" style="margin:0;justify-self:start">Marca de ejemplo · datos inventados</span>${sub ? `<p class="muted small">${sub}</p>` : ''}</div></div>` }
 
+// Compras con cuenta, igual que el servidor real. "pre" y "antes" marcan las compras hechas antes de crear la cuenta.
+function cuentasDe(st) {
+  const con = email => S.buyers.some(b => norm(b.email) === norm(email));
+  const armar = xs => { // xs: { email, n: compras, pre: compras antes de crear la cuenta }
+    const sum = (ys, k) => ys.reduce((a, x) => a + x[k], 0), reg = xs.filter(x => con(x.email)), quien = ys => new Set(ys.map(x => norm(x.email))).size;
+    const compras = sum(xs, 'n'), conCuenta = sum(reg, 'n'), despues = sum(reg, 'pre');
+    const p = !conCuenta ? 0 : conCuenta === compras ? 100 : Math.min(99, Math.max(1, Math.round(conCuenta / compras * 100))), pd = conCuenta ? Math.round(p * despues / conCuenta) : 0;
+    return { compras, conCuenta, despues, yaTenian: conCuenta - despues, sinCuenta: compras - conCuenta, sinDatos: 0, personas: quien(xs), personasConCuenta: quien(reg), pct: { conCuenta: p, yaTenian: p - pd, despues: pd, sinCuenta: 100 - p } };
+  };
+  return {
+    mes: armar(st.activity.filter(a => a.t === 'compra' && a.date.slice(0, 7) === TODAY.slice(0, 7)).map(a => ({ email: a.email, n: 1, pre: a.pre ? 1 : 0 }))),
+    total: armar(st.customers.map(c => ({ email: c.email, n: c.orders, pre: c.antes || 0 }))),
+    desde: st.customers.map(c => c.first).sort()[0],
+  };
+}
+// Del 100% de las compras, cuántas son de clientes con cuenta ZIGEME (este mes o desde que instaló).
+function cuentasCard(st) {
+  const c = cuentasDe(st);
+  const per = ui.cper || 'mes', d = c[per];
+  const filas = [['ya', 'Ya tenían cuenta al comprar', d.yaTenian, d.pct.yaTenian], ['desp', 'Compraron y después crearon la cuenta', d.despues, d.pct.despues], ['sin', 'Todavía sin cuenta', d.sinCuenta, d.pct.sinCuenta]];
+  return `<div class="card"><h3>Compras de clientes con cuenta ZIGEME</h3>
+  <div class="tabs" role="radiogroup" aria-label="Período">${[['mes', 'Este mes'], ['total', 'Desde el inicio']].map(([k, l]) => `<button role="radio" aria-checked="${per === k}" class="${per === k ? 'on' : ''}" data-act="cper" data-v="${k}">${l}</button>`).join('')}</div>
+  ${d.compras ? `<div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b class="cta-n">${d.pct.conCuenta}%</b><span class="small muted">${nf(d.conCuenta)} de ${nf(d.compras)} ${d.compras === 1 ? 'compra' : 'compras'}${per === 'total' ? ` desde el ${fdate(c.desde)}` : ''}</span></div>
+  <div class="cta-bar" aria-hidden="true">${filas.filter(f => f[2]).map(f => `<i class="cta-${f[0]}" style="flex-grow:${f[2]}" title="${f[1]}: ${nf(f[2])} (${f[3]}%)"></i>`).join('')}</div>
+  <ul class="cta-ley">${filas.map(f => `<li><i class="cta-${f[0]}"></i><span>${f[1]}</span><b>${nf(f[2])} · ${f[3]}%</b></li>`).join('')}</ul>
+  <p class="small muted">En personas: ${nf(d.personasConCuenta)} de ${nf(d.personas)} compradores tienen cuenta. Cuenta ventas online y cargadas a mano, sin las anuladas.${d.sinDatos ? ` Hay ${nf(d.sinDatos)} sin datos del comprador: ${d.sinDatos === 1 ? 'cuenta' : 'cuentan'} como sin cuenta.` : ''}</p>` : `<p class="small muted">${per === 'mes' ? 'Todavía no hay compras este mes.' : 'Todavía no entraron compras.'}</p>`}
+  </div>`;
+}
 function sResumen(st, co) {
   const circ = st.customers.reduce((a, c) => a + c.points, 0);
   const canjes = st.activity.filter(a => a.t === 'canje').length;
@@ -1125,6 +1161,7 @@ function sResumen(st, co) {
     <div class="kpi"><span>Ventas de clientes del programa</span><b>${ars(spent)}</b></div>
     ${hasStamps(st) ? `<div class="kpi"><span>Sellos entregados</span><b>${nf(st.stampStats.given)}</b><span class="d">${nf(st.stampStats.cards)} tarjetas canjeadas</span></div>` : ''}
   </div>
+  ${cuentasCard(st)}
   ${top.length ? `<div class="card"><div class="head"><h3>Clientes más fieles</h3><button class="btn sm ghost" data-act="nav" data-v="clientes">Ver todos</button></div><div class="list">${top.map((c, i) => `<div class="li" style="padding:10px 12px"><span class="mono-av" style="background:${i ? 'var(--sunk)' : 'var(--sun)'};color:${i ? 'var(--ink)' : '#22264b'}">${i + 1}</span><div><b>${esc(c.name)}</b><span class="s">${c.orders} ${c.orders === 1 ? 'compra' : 'compras'}${cadaTxt(custGap(c)) ? ' · compra ' + cadaTxt(custGap(c)) : ''}</span></div><strong>${nf(c.lifetime)} pts</strong></div>`).join('')}</div></div>` : ''}
   ${co.storeIds.length > 1 ? `<div class="card"><h3>Todas tus tiendas</h3><div class="tbl-wrap"><table><thead><tr><th>Tienda</th><th>Plataforma</th><th class="num">Clientes</th><th class="num">Puntos en circulación</th><th class="num">Ventas</th></tr></thead><tbody>
     ${all.map(s => `<tr><td><button class="btn sm ghost" data-act="goStore" data-v="${s.id}">${esc(s.name)}</button></td><td>${platChip(s.platform)}</td><td class="num">${nf(s.customers.length)}</td><td class="num">${nf(s.customers.reduce((a, c) => a + c.points, 0))}</td><td class="num">${ars(s.customers.reduce((a, c) => a + c.spent, 0))}</td></tr>`).join('')}
@@ -1894,6 +1931,7 @@ const acts = {
   addStore() { ui.signup = { kind: 'tienda', step: 1, platform: 'shopify', addMode: true }; render(); toTop() },
   nav(v) { S.view = v; save(); render(); toTop() },
   seg(v) { ui.seg = v; render() },
+  cper(v) { ui.cper = v; render() },
   btab(v) { ui.btab = v; S.brandId = null; render(); toTop() },
   dcat(v) { ui.dcat = v; render() },
   creditBdays() {
@@ -2072,7 +2110,9 @@ const forms = {
     const b = ui.signup.pending, n = b.dni;
     S.buyers.push(b);
     const found = S.stores.filter(s => custFor(s, b));
-    found.forEach(s => { const c = custFor(s, b); if (!c.dni) c.dni = n });
+    found.forEach(s => { const c = custFor(s, b); if (!c.dni) c.dni = n;
+      // Lo que compró hasta hoy fue antes de crear la cuenta.
+      c.antes = c.orders; s.activity.forEach(a => { if (a.t === 'compra' && norm(a.email) === norm(b.email)) a.pre = true }) });
     ui.err = ''; ui.signup = null; S.session = { type: 'buyer', dni: n }; S.brandId = null; save(); render();
     toast(found.length ? `Email verificado. Se acreditaron tus puntos pendientes en ${found.length} tienda${found.length > 1 ? 's' : ''}` : 'Cuenta creada. Comprá en una tienda adherida para empezar a sumar.');
   },
