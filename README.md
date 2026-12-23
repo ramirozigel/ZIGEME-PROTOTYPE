@@ -30,6 +30,7 @@ TIFOX, Elite Sport, Morph, TiendaVGO, Bensimon y Playmobil aparecen solo como ej
 - **Email de verificación con la marca ZIGEME** (código en caja amarilla) y botón "Mandar otro código".
 - **Panel de administrador de ZIGEME** ("Ver como administrador" o "Soy administrador de ZIGEME", con clave + código por email): Tiendas (estado de pago, suspender y reactivar, entrar como la tienda en solo lectura), Socios (Corregir datos con motivo, Mandar link para cambiar la clave), Canjes (buscar y Anular devolviendo los puntos), Arrepentimientos (Aprobar o Rechazar) y Registro de todo lo que hace el administrador. Demo: `admin@zigeme.com.ar` / `zigeme-admin-26`.
 - **Producto de regalo**: en Canjes el comercio busca en su catálogo (simulado), elige un producto y define los puntos (sugerido: precio ÷ 100). El cliente lo ve con su valor; sin stock no se canjea.
+- **Notificaciones al celular** (simuladas): el comercio prende, apaga y cambia el texto de cada aviso en Puntos (puntos, premio, sello, cupón por vencer, promoción nueva). El cliente las activa en el inicio o en Mi cuenta y elige qué recibe y de qué marcas; las promociones se aceptan aparte.
 - **Ayuda / Soporte** (soporte@zigeme.com.ar) y **Botón de arrepentimiento**: visibles en la entrada, en Cuenta y en Tu tienda. El pedido da un código ARR de seguimiento; desde Mis cupones está "Me arrepentí" con el cupón ya cargado.
 
 ## Supuestos
